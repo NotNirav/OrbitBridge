@@ -17,13 +17,17 @@ import type {
   BountySubmission,
   CampusEvent,
   CampusResource,
+  CampusTarget,
   CodeDefenseSession,
   ConsentRecord,
   DriveApplication,
   EligibilityAppeal,
   EligibilityRuleVersion,
   HelpdeskTicket,
+  HirerNote,
+  HiringTactic,
   IndustryBounty,
+  IndustryTarget,
   InventoryAsset,
   MockDriveAttempt,
   MockQuestion,
@@ -31,9 +35,11 @@ import type {
   OutreachCampaign,
   PlacementDrive,
   Profile,
+  RecruiterCrmNote,
   ResourceBooking,
   SkillEvidence,
   SkillTaxonomyItem,
+  StudentRoadmapProgress,
   StudentSkill,
   Tenant,
   WorkflowRunLog,
@@ -77,6 +83,12 @@ export interface WorkspacePayload {
     outreachCampaigns: OutreachCampaign[];
     consentRecords: ConsentRecord[];
     auditLog: AuditLogEntry[];
+    roadmapProgress: StudentRoadmapProgress | null;
+    industryTargets: IndustryTarget[];
+    hiringTactics: HiringTactic[];
+    hirerNotes: HirerNote[];
+    campusTargets: CampusTarget[];
+    recruiterCrmNotes: RecruiterCrmNote[];
   };
 }
 

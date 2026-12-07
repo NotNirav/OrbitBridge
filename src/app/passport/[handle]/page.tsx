@@ -8,12 +8,19 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  ShieldAlert,
   ShieldCheck,
+  XCircle,
 } from "lucide-react";
 import { BRAND } from "@/config/brand";
+import {
+  verifyCredentialPayload,
+  type CredentialVerificationResult,
+} from "@/lib/engines/skill-graph";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function PublicSkillPassportPage({
   params,
@@ -24,6 +31,9 @@ export default function PublicSkillPassportPage({
   const [payload, setPayload] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [showVc, setShowVc] = useState(false);
+  const [verifierInput, setVerifierInput] = useState("");
+  const [verificationResult, setVerificationResult] =
+    useState<CredentialVerificationResult | null>(null);
 
   useEffect(() => {
     fetch(`/api/passport/${encodeURIComponent(handle)}`, { cache: "no-store" })
@@ -216,6 +226,139 @@ export default function PublicSkillPassportPage({
                 </a>
               </div>
             ))}
+          </CardContent>
+        </Card>
+
+        {/* Instant Credential & Hash Verifier */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" />
+              Instant Credential &amp; Artifact Hash Verifier
+            </CardTitle>
+            <CardDescription>
+              External employer tool: paste any W3C Verifiable Credential JSON or Evidence Artifact Hash to verify integrity &amp; non-expiry in zero-login mode.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const jsonStr = JSON.stringify(verifiableCredential, null, 2);
+                  setVerifierInput(jsonStr);
+                  setVerificationResult(
+                    verifyCredentialPayload(jsonStr, evidences)
+                  );
+                }}
+              >
+                Load This Passport&apos;s W3C VC
+              </Button>
+              {evidences[0] && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const hash = evidences[0].artifactHash;
+                    setVerifierInput(hash);
+                    setVerificationResult(
+                      verifyCredentialPayload(hash, evidences)
+                    );
+                  }}
+                >
+                  Load Sample Artifact Hash
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const tampered = JSON.parse(
+                    JSON.stringify(verifiableCredential)
+                  );
+                  tampered.proof.jwsDigest = `${tampered.proof.jwsDigest}X`;
+                  const str = JSON.stringify(tampered, null, 2);
+                  setVerifierInput(str);
+                  setVerificationResult(verifyCredentialPayload(str, evidences));
+                }}
+              >
+                <ShieldAlert className="h-3.5 w-3.5 text-[var(--status-danger)]" />
+                Simulate 1-Char Tamper
+              </Button>
+            </div>
+
+            <Textarea
+              value={verifierInput}
+              onChange={(e) => setVerifierInput(e.target.value)}
+              placeholder="Paste W3C Verifiable Credential JSON or an Evidence Artifact Hash (e.g. sha256-stu-aarav-0-9a7f)..."
+              className="min-h-[110px] font-mono text-xs"
+            />
+            <Button
+              size="sm"
+              onClick={() =>
+                setVerificationResult(
+                  verifyCredentialPayload(verifierInput, evidences)
+                )
+              }
+            >
+              Verify Credential / Hash Now
+            </Button>
+
+            {verificationResult && (
+              <div
+                className={`rounded-[var(--radius-md)] border p-3.5 space-y-2 text-xs ${
+                  verificationResult.valid
+                    ? "border-[var(--status-verified-border)] bg-[var(--status-verified-bg)]"
+                    : "border-[var(--status-danger-border)] bg-[var(--status-danger-bg)]"
+                }`}
+              >
+                <div className="flex items-center justify-between font-bold">
+                  <span
+                    className={`flex items-center gap-1.5 ${
+                      verificationResult.valid
+                        ? "text-[var(--status-verified)]"
+                        : "text-[var(--status-danger)]"
+                    }`}
+                  >
+                    {verificationResult.valid ? (
+                      <CheckCircle2 className="h-4 w-4" />
+                    ) : (
+                      <XCircle className="h-4 w-4" />
+                    )}
+                    {verificationResult.valid
+                      ? "CRYPTOGRAPHIC VERIFICATION PASSED"
+                      : "VERIFICATION FAILED"}
+                  </span>
+                  <Badge variant={verificationResult.valid ? "verified" : "danger"}>
+                    {verificationResult.mode.toUpperCase()}
+                  </Badge>
+                </div>
+                <p className="text-[var(--ink-primary)]">
+                  {verificationResult.summary}
+                </p>
+                <div className="grid gap-1.5 sm:grid-cols-2 pt-1">
+                  {verificationResult.checks.map((chk) => (
+                    <div
+                      key={chk.label}
+                      className="rounded bg-white/85 border px-2.5 py-1.5 flex items-start gap-1.5"
+                    >
+                      {chk.passed ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--status-verified)] shrink-0 mt-0.5" />
+                      ) : (
+                        <XCircle className="h-3.5 w-3.5 text-[var(--status-danger)] shrink-0 mt-0.5" />
+                      )}
+                      <div>
+                        <p className="font-semibold">{chk.label}</p>
+                        <p className="text-[11px] text-[var(--ink-muted)]">
+                          {chk.detail}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 

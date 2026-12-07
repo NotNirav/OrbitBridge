@@ -469,3 +469,88 @@ export interface AuditLogEntry {
   entryHash: string;
   createdAt: string;
 }
+
+export type RoadmapNodeStatus =
+  | "not_started"
+  | "in_progress"
+  | "completed"
+  | "verified";
+
+export interface StudentRoadmapProgress {
+  studentId: string;
+  activeTrackId: string;
+  streakDays: number;
+  nodeStatuses: Record<string, "not_started" | "in_progress" | "completed">;
+  nodeNotes: Record<string, string>;
+  updatedAt: string;
+}
+
+export interface IndustryTarget {
+  id: string;
+  industryTenantId: string;
+  title: string;
+  category: "Hiring" | "Operations" | "Bounties";
+  currentValue: number;
+  targetValue: number;
+  unit: string;
+  quarter: string;
+  updatedAt: string;
+}
+
+export interface HiringTactic {
+  id: string;
+  industryTenantId: string;
+  roleTitle: string;
+  sourcingTactic: string;
+  mustVerifySignals: string[];
+  interviewStages: string[];
+  redFlags: string[];
+  greenFlags: string[];
+  offerPositioning: string;
+  updatedAt: string;
+}
+
+export interface HirerNote {
+  id: string;
+  industryTenantId: string;
+  authorId: string;
+  authorName: string;
+  studentId: string;
+  studentName: string;
+  tag:
+    | "Strong Hire"
+    | "Follow-Up Needed"
+    | "Fast-Track Offer"
+    | "Technical Deep-Dive";
+  ratings: {
+    problemSolving: number;
+    codeOwnership: number;
+    domainFit: number;
+    communication: number;
+  };
+  note: string;
+  createdAt: string;
+}
+
+export interface CampusTarget {
+  id: string;
+  tenantId: string;
+  branch: string;
+  targetPlacementPct: number;
+  currentPlacedPct: number;
+  targetVerifiedPct: number;
+  season: string;
+  updatedAt: string;
+}
+
+export interface RecruiterCrmNote {
+  id: string;
+  tenantId: string;
+  companyName: string;
+  contactName: string;
+  status: "Confirmed" | "In Talks" | "Follow-up Due";
+  lastOutreachDate: string;
+  nextAction: string;
+  note: string;
+  updatedAt: string;
+}

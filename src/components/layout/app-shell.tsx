@@ -9,6 +9,7 @@ import {
   Briefcase,
   Building2,
   CalendarDays,
+  ClipboardList,
   Code2,
   Cpu,
   FileText,
@@ -16,6 +17,7 @@ import {
   GraduationCap,
   Home,
   Lock,
+  Map,
   QrCode,
   Search,
   ShieldCheck,
@@ -34,34 +36,40 @@ import { Select } from "@/components/ui/select";
 
 type SuiteType = "student" | "admin" | "industry";
 
-const NAV_BY_SUITE: Record<
-  SuiteType,
-  Array<{ label: string; href: string; icon: React.ComponentType<{ className?: string }> }>
-> = {
+interface SuiteNavItem {
+  label: string;
+  href: string;
+  tier: "core" | "more";
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const NAV_BY_SUITE: Record<SuiteType, SuiteNavItem[]> = {
   student: [
-    { label: "Command Home", href: "/student", icon: GraduationCap },
-    { label: "Skill DNA & Vault", href: "/student/skills", icon: GitBranch },
-    { label: "AI Code Defense", href: "/student/defense", icon: Code2 },
-    { label: "Academic Copilot", href: "/student/academics", icon: BookOpen },
-    { label: "Campus & Rooms", href: "/student/campus", icon: CalendarDays },
-    { label: "AI Mock Drive", href: "/student/mock-drive", icon: Terminal },
-    { label: "Micro-Bounties", href: "/student/bounties", icon: Sparkles },
-    { label: "Drives & Appeals", href: "/student/drives", icon: Briefcase },
-    { label: "Dynamic Resume", href: "/student/resume", icon: FileText },
-    { label: "DPDP Privacy", href: "/student/privacy", icon: Lock },
+    { label: "Command Home", href: "/student", tier: "core", icon: GraduationCap },
+    { label: "Career Roadmaps", href: "/student/roadmaps", tier: "core", icon: Map },
+    { label: "Skill DNA & Vault", href: "/student/skills", tier: "core", icon: GitBranch },
+    { label: "AI Code Defense", href: "/student/defense", tier: "core", icon: Code2 },
+    { label: "AI Mock Drive", href: "/student/mock-drive", tier: "core", icon: Terminal },
+    { label: "Dynamic Resume", href: "/student/resume", tier: "core", icon: FileText },
+    { label: "Academic Copilot", href: "/student/academics", tier: "more", icon: BookOpen },
+    { label: "Campus & Rooms", href: "/student/campus", tier: "more", icon: CalendarDays },
+    { label: "Micro-Bounties", href: "/student/bounties", tier: "more", icon: Sparkles },
+    { label: "Drives & Appeals", href: "/student/drives", tier: "more", icon: Briefcase },
+    { label: "DPDP Privacy", href: "/student/privacy", tier: "more", icon: Lock },
   ],
   admin: [
-    { label: "T&P Dashboard", href: "/admin", icon: Building2 },
-    { label: "What-If Simulator", href: "/admin/simulator", icon: SlidersHorizontal },
-    { label: "Campus Ops & Drives", href: "/admin/campus-ops", icon: CalendarDays },
-    { label: "Agent Control Room", href: "/admin/agents", icon: Bot },
-    { label: "Governance & NAAC", href: "/admin/governance", icon: ShieldCheck },
+    { label: "T&P Dashboard & CRM", href: "/admin", tier: "core", icon: Building2 },
+    { label: "What-If Simulator", href: "/admin/simulator", tier: "core", icon: SlidersHorizontal },
+    { label: "Agent Control Room", href: "/admin/agents", tier: "core", icon: Bot },
+    { label: "Campus Ops & Drives", href: "/admin/campus-ops", tier: "more", icon: CalendarDays },
+    { label: "Governance & NAAC", href: "/admin/governance", tier: "more", icon: ShieldCheck },
   ],
   industry: [
-    { label: "Ops & Inventory", href: "/industry", icon: Cpu },
-    { label: "Workflow Studio", href: "/industry/workflows", icon: Workflow },
-    { label: "Micro-Bounties", href: "/industry/bounties", icon: Sparkles },
-    { label: "Verified Talent", href: "/industry/talent", icon: Users },
+    { label: "Ops & Inventory", href: "/industry", tier: "core", icon: Cpu },
+    { label: "Workflow Studio", href: "/industry/workflows", tier: "core", icon: Workflow },
+    { label: "Hiring Playbook", href: "/industry/playbook", tier: "core", icon: ClipboardList },
+    { label: "Verified Talent", href: "/industry/talent", tier: "core", icon: Users },
+    { label: "Micro-Bounties", href: "/industry/bounties", tier: "more", icon: Sparkles },
   ],
 };
 
@@ -109,24 +117,35 @@ export function AppShell({
           </Link>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
+        <nav className="flex-1 overflow-y-auto p-3 space-y-4">
+          {(["core", "more"] as const).map((tier) => {
+            const items = navItems.filter((item) => item.tier === tier);
+            if (items.length === 0) return null;
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-xs font-medium transition-colors",
-                  active
-                    ? "bg-[var(--bg-sidebar-active)] text-white"
-                    : "text-[var(--ink-sidebar)] hover:bg-[var(--bg-sidebar-hover)] hover:text-white"
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
+              <div key={tier} className="space-y-1">
+                <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-sidebar-muted)]">
+                  {tier === "core" ? "Core Highlights" : "More Tools"}
+                </p>
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-xs font-medium transition-colors",
+                        active
+                          ? "bg-[var(--bg-sidebar-active)] text-white"
+                          : "text-[var(--ink-sidebar)] hover:bg-[var(--bg-sidebar-hover)] hover:text-white"
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>

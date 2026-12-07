@@ -9,13 +9,16 @@ import {
   CheckCircle2,
   Clock,
   Code2,
+  Flame,
   GitBranch,
+  Map as MapIcon,
   QrCode,
   Sparkles,
   Terminal,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
+import { resolveRoadmapTrack } from "@/lib/engines/roadmaps";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,6 +40,11 @@ export default function StudentHomePage() {
     ws?.helpdeskTickets.filter((t) => t.requesterId === profile?.id) ?? [];
   const myAttempts =
     ws?.mockAttempts.filter((a) => a.studentId === profile?.id) ?? [];
+  const activeRoadmap = resolveRoadmapTrack(
+    ws?.roadmapProgress?.activeTrackId ?? "backend",
+    mySkills,
+    ws?.roadmapProgress ?? undefined
+  );
 
   return (
     <AppShell
@@ -124,6 +132,55 @@ export default function StudentHomePage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Active Career Roadmap & Daily Momentum */}
+        <Card className="border-[var(--accent-primary)]/30">
+          <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-3 pb-3">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <MapIcon className="h-4 w-4 text-[var(--accent-primary)]" />
+                Active Career Roadmap: {activeRoadmap.track.title}
+              </CardTitle>
+              <CardDescription>
+                {activeRoadmap.track.badge} · {activeRoadmap.stats.verifiedCount} nodes auto-verified from Skill DNA
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="warning">
+                <Flame className="h-3 w-3" /> {ws?.roadmapProgress?.streakDays ?? 1}-Day Streak
+              </Badge>
+              <Button size="sm" asChild>
+                <Link href="/student/roadmaps">
+                  Open Interactive Tree <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="grid gap-4 md:grid-cols-12 items-center">
+            <div className="md:col-span-5 space-y-1.5">
+              <div className="flex justify-between text-xs font-semibold">
+                <span>Track Completion</span>
+                <span>{activeRoadmap.stats.completionPct}%</span>
+              </div>
+              <Progress value={activeRoadmap.stats.completionPct} />
+            </div>
+            <div className="md:col-span-7 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs">
+              <span>
+                <strong>Daily Focus:</strong>{" "}
+                {activeRoadmap.stats.nextRecommendedNode?.title ??
+                  "All track nodes complete!"}
+              </span>
+              {activeRoadmap.stats.nextRecommendedNode && (
+                <Link
+                  href={activeRoadmap.stats.nextRecommendedNode.proveHref}
+                  className="font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  {activeRoadmap.stats.nextRecommendedNode.proveLabel} →
+                </Link>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Quick Action Strip */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

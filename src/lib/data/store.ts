@@ -123,5 +123,27 @@ export function getTenantScopedWorkspace(tenantId: string, profileId: string) {
       (c) => c.studentId === profile.id
     ),
     auditLog: store.auditLog.filter((a) => a.tenantId === tenant.id || !isCollege),
+    roadmapProgress:
+      store.roadmapProgress.find((r) => r.studentId === profile.id) ?? null,
+    // Strictly isolated to active industry org (never leaked to rival companies or colleges)
+    industryTargets:
+      tenant.type === "industry"
+        ? store.industryTargets.filter((t) => t.industryTenantId === tenant.id)
+        : [],
+    hiringTactics:
+      tenant.type === "industry"
+        ? store.hiringTactics.filter((t) => t.industryTenantId === tenant.id)
+        : [],
+    hirerNotes:
+      tenant.type === "industry"
+        ? store.hirerNotes.filter((n) => n.industryTenantId === tenant.id)
+        : [],
+    // Strictly isolated to active college tenant
+    campusTargets: isCollege
+      ? store.campusTargets.filter((t) => t.tenantId === tenant.id)
+      : [],
+    recruiterCrmNotes: isCollege
+      ? store.recruiterCrmNotes.filter((n) => n.tenantId === tenant.id)
+      : [],
   };
 }

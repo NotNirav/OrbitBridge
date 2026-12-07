@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CheckCircle2, ExternalLink, QrCode, Users } from "lucide-react";
+import { CheckCircle2, ExternalLink, Lock, QrCode, StickyNote, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function IndustryTalentPage() {
   const { data, refresh, notify } = useAppWorkspace();
@@ -19,6 +20,11 @@ export default function IndustryTalentPage() {
   const [minCgpa, setMinCgpa] = useState(7.0);
   const [matches, setMatches] = useState<any[]>([]);
   const [driveId, setDriveId] = useState(ws?.drives[0]?.id ?? "drv-nexus-1");
+  const [noteOpenId, setNoteOpenId] = useState<string | null>(null);
+  const [noteTag, setNoteTag] = useState<
+    "Strong Hire" | "Follow-Up Needed" | "Fast-Track Offer" | "Technical Deep-Dive"
+  >("Strong Hire");
+  const [noteText, setNoteText] = useState("");
 
   async function searchTalent() {
     const res = await fetch(
@@ -52,6 +58,35 @@ export default function IndustryTalentPage() {
     if (res.ok) {
       await refresh();
       notify(`Candidate updated to '${status}' in hiring pipeline!`, "success");
+    }
+  }
+
+  async function saveQuickHirerNote(studentId: string) {
+    if (noteText.trim().length < 5) {
+      notify("Enter at least 5 characters for your private hirer note.", "error");
+      return;
+    }
+    const res = await fetch("/api/industry/playbook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "add_hirer_note",
+        studentId,
+        tag: noteTag,
+        ratings: {
+          problemSolving: 5,
+          codeOwnership: 4,
+          domainFit: 5,
+          communication: 4,
+        },
+        note: noteText.trim(),
+      }),
+    });
+    if (res.ok) {
+      setNoteText("");
+      setNoteOpenId(null);
+      await refresh();
+      notify("Private Hirer Note saved to your organization's Playbook!", "success");
     }
   }
 
@@ -187,7 +222,65 @@ export default function IndustryTalentPage() {
                   >
                     Extend Offer
                   </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      setNoteOpenId(noteOpenId === m.student.id ? null : m.student.id)
+                    }
+                  >
+                    <StickyNote className="h-3.5 w-3.5" />
+                    Private Note (
+                    {ws?.hirerNotes.filter((n) => n.studentId === m.student.id).length ?? 0})
+                  </Button>
                 </div>
+
+                {ws?.hirerNotes
+                  .filter((n) => n.studentId === m.student.id)
+                  .slice(0, 1)
+                  .map((n) => (
+                    <div
+                      key={n.id}
+                      className="rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-2.5 text-xs space-y-1"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold flex items-center gap-1 text-[var(--ink-primary)]">
+                          <Lock className="h-3 w-3 text-[var(--status-verified)]" />
+                          Team Note ({n.authorName})
+                        </span>
+                        <Badge variant="verified">{n.tag}</Badge>
+                      </div>
+                      <p className="text-[var(--ink-secondary)]">{n.note}</p>
+                    </div>
+                  ))}
+
+                {noteOpenId === m.student.id && (
+                  <div className="space-y-2 pt-2 border-t">
+                    <Select
+                      value={noteTag}
+                      onChange={(e) => setNoteTag(e.target.value as any)}
+                      className="h-8 text-xs"
+                    >
+                      <option value="Strong Hire">Strong Hire</option>
+                      <option value="Fast-Track Offer">Fast-Track Offer</option>
+                      <option value="Technical Deep-Dive">Technical Deep-Dive</option>
+                      <option value="Follow-Up Needed">Follow-Up Needed</option>
+                    </Select>
+                    <Textarea
+                      value={noteText}
+                      onChange={(e) => setNoteText(e.target.value)}
+                      placeholder="Private org-only scorecard note..."
+                      className="min-h-[68px]"
+                    />
+                    <Button
+                      size="sm"
+                      variant="verified"
+                      onClick={() => saveQuickHirerNote(m.student.id)}
+                    >
+                      Save Org-Private Note
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}

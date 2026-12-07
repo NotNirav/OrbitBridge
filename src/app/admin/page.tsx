@@ -20,7 +20,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowUpDown, Building2, CheckCircle2, Search, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ArrowUpDown, Briefcase, Building2, CheckCircle2, Search, ShieldCheck, SlidersHorizontal, Target } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
 import { computeNaacNirfMetrics } from "@/lib/engines/accreditation-export";
@@ -28,7 +28,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
+import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
 
 interface StudentCohortRow {
   id: string;
@@ -43,12 +46,75 @@ interface StudentCohortRow {
 }
 
 export default function AdminDashboardPage() {
-  const { data } = useAppWorkspace();
+  const { data, refresh, notify } = useAppWorkspace();
   const ws = data?.workspace;
   const tenant = data?.session.tenant;
 
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
+  const [targetEdits, setTargetEdits] = useState<Record<string, number>>({});
+  const [crmCompany, setCrmCompany] = useState("");
+  const [crmContact, setCrmContact] = useState("");
+  const [crmStatus, setCrmStatus] = useState<"Confirmed" | "In Talks" | "Follow-up Due">("In Talks");
+  const [crmNextAction, setCrmNextAction] = useState("");
+  const [crmNote, setCrmNote] = useState("");
+
+  async function saveBranchTarget(targetId: string, targetVerifiedPct: number) {
+    const targetPlacementPct = targetEdits[targetId] ?? 85;
+    const res = await fetch("/api/admin/playbook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "update_campus_target",
+        targetId,
+        targetPlacementPct,
+        targetVerifiedPct,
+      }),
+    });
+    if (res.ok) {
+      await refresh();
+      notify("Department placement target updated!", "success");
+    }
+  }
+
+  async function addCrmEntry(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/admin/playbook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "add_crm_note",
+        companyName: crmCompany,
+        contactName: crmContact,
+        status: crmStatus,
+        nextAction: crmNextAction,
+        note: crmNote,
+      }),
+    });
+    if (res.ok) {
+      setCrmCompany("");
+      setCrmContact("");
+      setCrmNextAction("");
+      setCrmNote("");
+      await refresh();
+      notify("Recruiter CRM entry logged!", "success");
+    }
+  }
+
+  async function updateCrmStatus(
+    noteId: string,
+    status: "Confirmed" | "In Talks" | "Follow-up Due"
+  ) {
+    const res = await fetch("/api/admin/playbook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "update_crm_status", noteId, status }),
+    });
+    if (res.ok) {
+      await refresh();
+      notify(`Recruiter status updated to ${status}.`, "success");
+    }
+  }
 
   const metrics = useMemo(() => {
     if (!ws || !tenant) return null;
@@ -246,6 +312,152 @@ export default function AdminDashboardPage() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
+
+        {/* Season Placement Targets & Recruiter CRM */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Target className="h-4 w-4 text-[var(--accent-primary)]" />
+                Department Placement Season Targets (2026–27)
+              </CardTitle>
+              <CardDescription>
+                Track & adjust branch-wise placement OKRs inside {tenant?.name}.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {(ws?.campusTargets ?? []).map((ct) => {
+                const draftTarget = targetEdits[ct.id] ?? ct.targetPlacementPct;
+                const pct = Math.min(
+                  100,
+                  Math.round((ct.currentPlacedPct / Math.max(1, ct.targetPlacementPct)) * 100)
+                );
+                return (
+                  <div
+                    key={ct.id}
+                    className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3 space-y-2"
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold">
+                        {ct.branch} · {ct.currentPlacedPct}% placed vs {ct.targetPlacementPct}% goal
+                      </span>
+                      <Badge variant="observed">Verified Goal: {ct.targetVerifiedPct}%</Badge>
+                    </div>
+                    <Progress value={pct} />
+                    <div className="flex items-center gap-2 pt-1">
+                      <Input
+                        type="number"
+                        min={10}
+                        max={100}
+                        value={draftTarget}
+                        onChange={(e) =>
+                          setTargetEdits((prev) => ({
+                            ...prev,
+                            [ct.id]: Number(e.target.value),
+                          }))
+                        }
+                        className="h-8 w-24 text-xs"
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => saveBranchTarget(ct.id, ct.targetVerifiedPct)}
+                      >
+                        Save Target %
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Briefcase className="h-4 w-4 text-[var(--accent-indigo)]" />
+                Private T&P Recruiter CRM & Follow-Up Notes
+              </CardTitle>
+              <CardDescription>
+                Manage partner company commitments, HR contacts, and next actions.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                {(ws?.recruiterCrmNotes ?? []).map((crm) => (
+                  <div
+                    key={crm.id}
+                    className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3 text-xs space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold">
+                        {crm.companyName} · {crm.contactName}
+                      </span>
+                      <Select
+                        value={crm.status}
+                        onChange={(e) =>
+                          updateCrmStatus(crm.id, e.target.value as any)
+                        }
+                        className="h-7 w-32 text-[11px]"
+                      >
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="In Talks">In Talks</option>
+                        <option value="Follow-up Due">Follow-up Due</option>
+                      </Select>
+                    </div>
+                    <p className="text-[var(--ink-secondary)]">{crm.note}</p>
+                    <p className="text-[11px] text-[var(--accent-primary)]">
+                      Next Action: {crm.nextAction}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <form onSubmit={addCrmEntry} className="space-y-2 pt-2 border-t">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Input
+                    value={crmCompany}
+                    onChange={(e) => setCrmCompany(e.target.value)}
+                    placeholder="Company Name"
+                    required
+                  />
+                  <Input
+                    value={crmContact}
+                    onChange={(e) => setCrmContact(e.target.value)}
+                    placeholder="HR / Hiring Contact"
+                    required
+                  />
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Select
+                    value={crmStatus}
+                    onChange={(e) => setCrmStatus(e.target.value as any)}
+                  >
+                    <option value="In Talks">In Talks</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Follow-up Due">Follow-up Due</option>
+                  </Select>
+                  <Input
+                    value={crmNextAction}
+                    onChange={(e) => setCrmNextAction(e.target.value)}
+                    placeholder="Next Action"
+                    required
+                  />
+                </div>
+                <Textarea
+                  value={crmNote}
+                  onChange={(e) => setCrmNote(e.target.value)}
+                  placeholder="Private T&P follow-up note..."
+                  className="min-h-[60px]"
+                  required
+                />
+                <Button type="submit" size="sm" className="w-full">
+                  Log Recruiter CRM Note
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
 
         {/* TanStack Cohort Grid */}
         <Card>

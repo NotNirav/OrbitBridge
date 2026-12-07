@@ -22,4 +22,27 @@ describe("Multi-Tenant RLS Isolation", () => {
     expect(apexWs.students.every((s) => s.tenantId === "tenant-apex")).toBe(true);
     expect(horizonWs.students.every((s) => s.tenantId === "tenant-horizon")).toBe(true);
   });
+
+  it("strictly isolates private Industry HirerNotes, Targets & Tactics per industry tenant", () => {
+    const nexusWs = getTenantScopedWorkspace("tenant-nexus", "ind-rohan");
+    const aeroWs = getTenantScopedWorkspace("tenant-aeroforge", "ind-ananya");
+    const apexWs = getTenantScopedWorkspace("tenant-apex", "adm-kavita");
+    const studentWs = getTenantScopedWorkspace("tenant-apex", "stu-aarav");
+
+    expect(nexusWs.hirerNotes.length).toBeGreaterThan(0);
+    expect(
+      nexusWs.hirerNotes.every((n) => n.industryTenantId === "tenant-nexus")
+    ).toBe(true);
+    expect(
+      aeroWs.hirerNotes.every((n) => n.industryTenantId === "tenant-aeroforge")
+    ).toBe(true);
+    expect(
+      aeroWs.hirerNotes.some((n) => n.industryTenantId === "tenant-nexus")
+    ).toBe(false);
+
+    // College admins & students must NEVER see any industry private hirer notes
+    expect(apexWs.hirerNotes).toHaveLength(0);
+    expect(studentWs.hirerNotes).toHaveLength(0);
+    expect(studentWs.industryTargets).toHaveLength(0);
+  });
 });
