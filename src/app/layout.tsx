@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/config/brand";
+import { AppProvider } from "@/components/providers/app-provider";
+import { CommandPalette } from "@/components/layout/command-palette";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +17,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased">
-        {children}
+        <AppProvider>
+          <CommandPalette />
+          {children}
+        </AppProvider>
       </body>
     </html>
   );
