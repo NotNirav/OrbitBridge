@@ -174,7 +174,7 @@ Confirm:
 | Phase | Milestone | Status |
 |---|---|---|
 | **Phase 0** | Git single-branch setup (`main`) + public GitHub remote + Next.js/TS/Tailwind/`shadcn`/Vitest scaffold | `done` |
-| **Phase 1** | Supabase schema (`001_initial_schema.sql`), strict RLS policies, dual-college + 4-industry `seed.sql`, Hybrid Auth + 1-Click Persona Switcher | `pending` |
+| **Phase 1** | Supabase schema (`001_initial_schema.sql`), strict RLS policies, dual-college + 4-industry `seed.sql`, Hybrid Auth + 1-Click Persona Switcher | `done` |
 | **Phase 2** | Pure Core Engines (`src/lib/engines/*`) + 100% passing Vitest test suite | `pending` |
 | **Phase 3** | Live GitHub ingestion, Gemini + deterministic fallback, Monaco Web Worker Code Runner, API routes, Live RLS & Hash-Chain Integrity endpoint | `pending` |
 | **Phase 4** | Full 4-Suite Platform UI (Student & Academic OS, Campus & T&P Command Center, Industry Ops & Workflow Studio, Public QR Passport, `Ctrl+K` Command Bar) | `pending` |
