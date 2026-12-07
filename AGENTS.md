@@ -177,5 +177,5 @@ Confirm:
 | **Phase 1** | Supabase schema (`001_initial_schema.sql`), strict RLS policies, dual-college + 4-industry `seed.sql`, Hybrid Auth + 1-Click Persona Switcher | `done` |
 | **Phase 2** | Pure Core Engines (`src/lib/engines/*`) + 100% passing Vitest test suite | `done` |
 | **Phase 3** | Live GitHub ingestion, Gemini + deterministic fallback, Monaco Web Worker Code Runner, API routes, Live RLS & Hash-Chain Integrity endpoint | `done` |
-| **Phase 4** | Full 4-Suite Platform UI (Student & Academic OS, Campus & T&P Command Center, Industry Ops & Workflow Studio, Public QR Passport, `Ctrl+K` Command Bar) | `pending` |
-| **Phase 5** | Apply user's Dribbble visual design system, comprehensive `README.md`, full compliance & E2E audit, live Vercel deployment | `pending` |
+| **Phase 4** | Full 4-Suite Platform UI (Student & Academic OS, Campus & T&P Command Center, Industry Ops & Workflow Studio, Public QR Passport, `Ctrl+K` Command Bar) | `done` |
+| **Phase 5** | Apply user's Dribbble visual design system, comprehensive `README.md`, full compliance & E2E audit, live Vercel deployment | `done` |

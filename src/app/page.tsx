@@ -6,7 +6,6 @@ import {
   Bot,
   Building2,
   CheckCircle2,
-  Code2,
   Cpu,
   GraduationCap,
   Lock,
