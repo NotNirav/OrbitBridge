@@ -3,10 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, ArrowRight } from "lucide-react";
-import { BRAND } from "@/config/brand";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
@@ -55,23 +54,37 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6">
-      <Card className="w-full max-w-lg">
-        <CardHeader>
-          <div className="flex items-center gap-2 mb-1">
-            <ShieldCheck className="h-5 w-5 text-[var(--accent-primary)]" />
-            <span className="font-bold text-lg">{BRAND.name}</span>
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
+        <Link href="/" aria-label="OrbitBridge Home">
+          <BrandMark size="lg" />
+        </Link>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to overview</span>
+        </Link>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center px-6 pb-16 pt-4">
+        <div className="w-full max-w-lg rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-white p-7 sm:p-8 shadow-[var(--shadow-xs)] space-y-6">
+          <div className="space-y-1.5">
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.03em]">
+              Create your account
+            </h1>
+            <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+              Join as a Student, Campus T&amp;P Officer, or Industry Operator under strict multi-tenant isolation.
+            </p>
           </div>
-          <CardTitle>Create Ecosystem Account</CardTitle>
-          <CardDescription>
-            Join as a Student, Campus T&P Officer, or Industry Operator under strict multi-tenant RLS isolation.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+
           <form onSubmit={handleSignup} className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[var(--ink-secondary)]">Full Name</label>
+                <label className="text-sm font-medium text-[var(--ink-secondary)]">
+                  Full name
+                </label>
                 <Input
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
@@ -80,7 +93,9 @@ export default function SignupPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[var(--ink-secondary)]">Email</label>
+                <label className="text-sm font-medium text-[var(--ink-secondary)]">
+                  Email
+                </label>
                 <Input
                   type="email"
                   value={email}
@@ -91,9 +106,11 @@ export default function SignupPage() {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[var(--ink-secondary)]">Role</label>
+                <label className="text-sm font-medium text-[var(--ink-secondary)]">
+                  Role
+                </label>
                 <Select
                   value={role}
                   onChange={(e) => {
@@ -104,12 +121,14 @@ export default function SignupPage() {
                   }}
                 >
                   <option value="student">Student</option>
-                  <option value="tp_officer">Campus / T&P Admin</option>
+                  <option value="tp_officer">Campus / T&amp;P Admin</option>
                   <option value="industry_admin">Industry Operator / Recruiter</option>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[var(--ink-secondary)]">Organization Tenant</label>
+                <label className="text-sm font-medium text-[var(--ink-secondary)]">
+                  Organization tenant
+                </label>
                 <Select value={tenantId} onChange={(e) => setTenantId(e.target.value)}>
                   {role === "industry_admin" ? (
                     <>
@@ -129,9 +148,11 @@ export default function SignupPage() {
             </div>
 
             {role === "student" && (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[var(--ink-secondary)]">Branch / Discipline</label>
+                  <label className="text-sm font-medium text-[var(--ink-secondary)]">
+                    Branch or discipline
+                  </label>
                   <Select value={branch} onChange={(e) => setBranch(e.target.value)}>
                     <option value="CSE">CSE</option>
                     <option value="ECE">ECE</option>
@@ -141,7 +162,9 @@ export default function SignupPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[var(--ink-secondary)]">GitHub Username (Optional)</label>
+                  <label className="text-sm font-medium text-[var(--ink-secondary)]">
+                    GitHub username (optional)
+                  </label>
                   <Input
                     value={githubUsername}
                     onChange={(e) => setGithubUsername(e.target.value)}
@@ -152,7 +175,9 @@ export default function SignupPage() {
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[var(--ink-secondary)]">Password</label>
+              <label className="text-sm font-medium text-[var(--ink-secondary)]">
+                Password
+              </label>
               <Input
                 type="password"
                 value={password}
@@ -162,24 +187,28 @@ export default function SignupPage() {
             </div>
 
             {error && (
-              <p className="text-xs text-[var(--status-danger)] bg-[var(--status-danger-bg)] p-2.5 rounded-md border border-[var(--status-danger-border)]">
+              <p className="text-sm text-[var(--status-danger)] bg-[var(--status-danger-bg)] p-3 rounded-[var(--radius-md)] border border-[var(--status-danger-border)]">
                 {error}
               </p>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating account..." : "Create Account & Enter Workspace"}
+            <Button type="submit" size="lg" className="w-full" disabled={loading}>
+              {loading ? "Creating account..." : "Create account and enter workspace"}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </form>
-          <p className="mt-4 text-xs text-[var(--ink-muted)] text-center">
+
+          <p className="text-sm text-[var(--ink-muted)] text-center pt-1">
             Already registered?{" "}
-            <Link href="/login" className="text-[var(--accent-primary)] font-medium hover:underline">
+            <Link
+              href="/login"
+              className="text-[var(--ink-primary)] font-semibold hover:underline"
+            >
               Sign in or pick a demo persona
             </Link>
           </p>
-        </CardContent>
-      </Card>
+        </div>
+      </main>
     </div>
   );
 }

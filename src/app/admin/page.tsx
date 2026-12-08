@@ -215,7 +215,7 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Verified Skill Coverage</CardDescription>
-              <CardTitle className="text-2xl">
+              <CardTitle className="text-3xl tabular-nums">
                 {metrics?.overallPlacementReadinessPct ?? 0}%
               </CardTitle>
             </CardHeader>
@@ -227,7 +227,7 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Code-Defended Proofs</CardDescription>
-              <CardTitle className="text-2xl">
+              <CardTitle className="text-3xl tabular-nums">
                 {metrics?.codeDefendedSkillsCount ?? 0}
               </CardTitle>
             </CardHeader>
@@ -239,7 +239,7 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Active Placement Drives</CardDescription>
-              <CardTitle className="text-2xl">{ws?.drives.length ?? 0}</CardTitle>
+              <CardTitle className="text-3xl tabular-nums">{ws?.drives.length ?? 0}</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-[var(--ink-muted)]">
               {ws?.driveApplications.length ?? 0} applications · {ws?.appeals.filter((a) => a.status === "pending").length ?? 0} pending appeals
@@ -249,7 +249,7 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Campus Ops & Helpdesk</CardDescription>
-              <CardTitle className="text-2xl">
+              <CardTitle className="text-3xl tabular-nums">
                 {ws?.campusResources.length ?? 0} Venues · {openTickets} Open
               </CardTitle>
             </CardHeader>
@@ -292,21 +292,21 @@ export default function AdminDashboardPage() {
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={metrics?.branchSummaries ?? []}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="branch" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6e7ec" />
+                <XAxis dataKey="branch" tick={{ fontSize: 12, fill: "#646975" }} />
+                <YAxis tick={{ fontSize: 12, fill: "#646975" }} />
                 <Tooltip />
                 <Bar
                   dataKey="verifiedSkillCoveragePct"
                   name="Verified Coverage %"
-                  fill="#2563eb"
-                  radius={[6, 6, 0, 0]}
+                  fill="#141416"
+                  radius={[8, 8, 0, 0]}
                 />
                 <Bar
                   dataKey="totalStudents"
                   name="Total Students"
-                  fill="#0f766e"
-                  radius={[6, 6, 0, 0]}
+                  fill="#2155e6"
+                  radius={[8, 8, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>

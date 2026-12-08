@@ -14,9 +14,9 @@ import {
   CheckCircle2,
   ExternalLink,
   Flame,
+  Layers,
   Map as MapIcon,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
@@ -337,8 +337,8 @@ export default function StudentRoadmapsPage() {
               <CardContent className="space-y-4">
                 {/* Free OSS Resources */}
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                    Free Open-Source Study Links
+                  <p className="text-xs font-semibold text-[var(--ink-muted)]">
+                    Free open-source study links
                   </p>
                   {activeNode.resources.map((res) => (
                     <a
@@ -358,8 +358,8 @@ export default function StudentRoadmapsPage() {
 
                 {/* Progress Controls */}
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                    Update Node Status
+                  <p className="text-xs font-semibold text-[var(--ink-muted)]">
+                    Update node status
                   </p>
                   {activeNode.autoVerified ? (
                     <div className="rounded-[var(--radius-md)] border border-[var(--status-verified-border)] bg-[var(--status-verified-bg)] p-2.5 text-xs text-[var(--status-verified)] flex items-center gap-2">
@@ -394,8 +394,8 @@ export default function StudentRoadmapsPage() {
 
                 {/* Personal Study Notes */}
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                    Personal Study Notes
+                  <p className="text-xs font-semibold text-[var(--ink-muted)]">
+                    Personal study notes
                   </p>
                   <Textarea
                     value={noteDraft}
@@ -431,7 +431,7 @@ export default function StudentRoadmapsPage() {
                       {activeNode.autoVerified ? (
                         <ShieldCheck className="h-4 w-4" />
                       ) : (
-                        <Sparkles className="h-4 w-4" />
+                        <Layers className="h-4 w-4" />
                       )}
                       {activeNode.proveLabel}
                       <ArrowRight className="h-4 w-4" />

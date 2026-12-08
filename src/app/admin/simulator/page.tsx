@@ -84,7 +84,7 @@ export default function AdminSimulatorPage() {
     <AppShell
       suite="admin"
       title="Digital Twin What-If Policy & Four-Fifths Fairness Simulator"
-      subtitle="Model eligibility cutoffs & 2-week skill bootcamps before publishing—detecting adverse impact (< 0.80 ratio) proactively."
+      subtitle="Model eligibility cutoffs and 2-week skill bootcamps before publishing to detect adverse impact (< 0.80 ratio) proactively."
     >
       <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-12">
@@ -179,7 +179,7 @@ export default function AdminSimulatorPage() {
                   <Select value={driveId} onChange={(e) => setDriveId(e.target.value)}>
                     {(ws?.drives ?? []).map((d) => (
                       <option key={d.id} value={d.id}>
-                        {d.companyName} — {d.roleTitle}
+                        {d.companyName} · {d.roleTitle}
                       </option>
                     ))}
                   </Select>

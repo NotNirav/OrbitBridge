@@ -182,7 +182,7 @@ export default function StudentSkillsPage() {
                 Live GitHub REST API Ingestion
               </CardTitle>
               <CardDescription>
-                Enter any public GitHub username. Measures commit coherence & real repos—never unreliable AI-code-detector %.
+                Enter any public GitHub username. Measures commit coherence and real repositories instead of unreliable AI-code-detector percentages.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

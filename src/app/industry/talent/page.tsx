@@ -132,7 +132,7 @@ export default function IndustryTalentPage() {
               <Select value={driveId} onChange={(e) => setDriveId(e.target.value)}>
                 {(ws?.drives ?? []).map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.companyName} — {d.roleTitle}
+                    {d.companyName} · {d.roleTitle}
                   </option>
                 ))}
               </Select>

@@ -419,7 +419,7 @@ export default function IndustryPlaybookPage() {
               <span>
                 <strong>Strict Multi-Tenant Privacy:</strong> Private Hirer Notes &
                 scorecards are visible ONLY inside{" "}
-                <strong>{tenant?.name}</strong>—never shared with students or rival companies.
+                <strong>{tenant?.name}</strong>, never shared with students or rival companies.
               </span>
             </div>
 

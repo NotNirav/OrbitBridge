@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Sparkles, Zap } from "lucide-react";
+import { CheckCircle2, Layers, Zap } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +87,7 @@ export default function IndustryBountiesPage() {
           <Card className="lg:col-span-5">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
+                <Layers className="h-4 w-4 text-[var(--accent-primary)]" />
                 Publish New Campus Micro-Bounty
               </CardTitle>
             </CardHeader>

@@ -8,7 +8,7 @@ const Table = React.forwardRef<
   <div className="relative w-full overflow-auto">
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
+      className={cn("w-full caption-bottom text-sm tabular-nums", className)}
       {...props}
     />
   </div>
@@ -42,7 +42,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-[var(--border-subtle)] transition-colors hover:bg-[var(--bg-canvas)]",
+      "border-b border-[var(--border-subtle)] transition-colors duration-150 hover:bg-[var(--bg-canvas)]",
       className
     )}
     {...props}
@@ -57,7 +57,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "h-10 px-3 text-left align-middle text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]",
+      "h-10 px-3 text-left align-middle text-xs font-medium text-[var(--ink-muted)]",
       className
     )}
     {...props}

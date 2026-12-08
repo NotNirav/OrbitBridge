@@ -80,7 +80,7 @@ export default function StudentDrivesPage() {
     <AppShell
       suite="student"
       title="Placement Drives, Versioned Eligibility & Appeals"
-      subtitle="Every eligibility decision snapshots the exact rule version and predicates—inspect why you passed/failed and appeal with evidence."
+      subtitle="Every eligibility decision snapshots the exact rule version and predicates so you can inspect outcomes and appeal with evidence."
     >
       <div className="space-y-6">
         <div className="grid gap-4 lg:grid-cols-2">

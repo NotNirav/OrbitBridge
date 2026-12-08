@@ -39,7 +39,7 @@ export default function DynamicResumePage() {
     <AppShell
       suite="student"
       title="1-Click Dynamic Tailored Resume"
-      subtitle="Zero static PDF uploads—tailored live from your Evidence-Gated Skill DNA with embedded cryptographic QR Passport."
+      subtitle="Zero static PDF uploads. Tailored live from your Evidence-Gated Skill DNA with an embedded cryptographic QR Passport."
     >
       <div className="space-y-4">
         <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
@@ -86,9 +86,9 @@ export default function DynamicResumePage() {
           </header>
 
           <section className="space-y-2.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-slate-600 flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              Cryptographically Verified Skills ({verifiedSkills.length})
+              Cryptographically verified skills ({verifiedSkills.length})
             </h3>
             <div className="grid gap-2 sm:grid-cols-2">
               {verifiedSkills.map((sk) => (
@@ -106,8 +106,8 @@ export default function DynamicResumePage() {
           </section>
 
           <section className="space-y-2.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Auditable Proof & Industry Projects
+            <h3 className="text-sm font-semibold text-slate-600">
+              Auditable proof and industry projects
             </h3>
             <div className="space-y-2">
               {evidences.map((ev) => (
@@ -127,13 +127,13 @@ export default function DynamicResumePage() {
 
           {labs.length > 0 && (
             <section className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Graded Academic Coursework
+              <h3 className="text-sm font-semibold text-slate-600">
+                Graded academic coursework
               </h3>
               {labs.map((lab) => (
                 <div key={lab.id} className="text-xs flex items-center justify-between">
                   <span>
-                    <strong>{lab.courseCode}</strong> — {lab.title}
+                    <strong>{lab.courseCode}</strong> · {lab.title}
                   </span>
                   <span className="font-semibold text-emerald-700">Grade {lab.grade}</span>
                 </div>

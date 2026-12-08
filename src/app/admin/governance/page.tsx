@@ -113,7 +113,7 @@ export default function AdminGovernancePage() {
             <CardHeader>
               <CardTitle className="text-sm">
                 {auditReport.ok
-                  ? "SECURITY AUDIT PASSED — ZERO LEAKAGE & INTACT HASH CHAIN"
+                  ? "Security audit passed: zero cross-tenant leakage and intact hash chain"
                   : "TAMPERING DETECTED BY SHA-256 VERIFIER"}
               </CardTitle>
             </CardHeader>

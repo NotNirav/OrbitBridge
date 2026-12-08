@@ -17,6 +17,7 @@ import {
   verifyCredentialPayload,
   type CredentialVerificationResult,
 } from "@/lib/engines/skill-graph";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,48 +104,58 @@ export default function PublicSkillPassportPage({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] py-8 px-4">
+    <div className="min-h-screen bg-[var(--bg-canvas)] py-8 px-4 sm:px-6">
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex items-center justify-between">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/">
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {BRAND.name} Home
+        <header className="flex flex-wrap items-center justify-between gap-4 pb-2">
+          <div className="flex items-center gap-4">
+            <Link href="/" aria-label="OrbitBridge Home">
+              <BrandMark size="md" />
             </Link>
-          </Button>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-sm text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Overview</span>
+            </Link>
+          </div>
           <Badge variant={auditChainValid ? "verified" : "danger"}>
             <ShieldCheck className="h-3.5 w-3.5" />
             {auditChainValid
-              ? "Zero-Login · SHA-256 Chain Verified"
-              : "Audit Integrity Warning"}
+              ? "Zero-login SHA-256 chain verified"
+              : "Audit integrity warning"}
           </Badge>
-        </div>
+        </header>
 
-        {/* Hero Card */}
+        {/* Identity Sheet */}
         <Card>
-          <CardContent className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold">{profile.fullName}</h1>
-                <Badge variant="observed">{tenant.name}</Badge>
+          <CardContent className="p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-baseline gap-3">
+                <h1 className="font-display text-3xl font-semibold tracking-[-0.03em]">
+                  {profile.fullName}
+                </h1>
+                <span className="text-sm font-medium text-[var(--ink-muted)]">
+                  {tenant.name}
+                </span>
               </div>
-              <p className="text-sm text-[var(--ink-secondary)]">
+              <p className="text-sm text-[var(--ink-secondary)] tabular-nums">
                 {profile.branch} · Batch {profile.batchYear} · CGPA{" "}
                 {profile.cgpa?.toFixed(2)} · {profile.targetRole}
               </p>
-              <div className="flex flex-wrap gap-2 pt-2">
-                <Button size="sm" variant="outline" onClick={() => setShowVc((v) => !v)}>
-                  {showVc ? "Hide W3C VC JSON" : "Inspect W3C VC JSON"}
-                </Button>
+              <div className="flex flex-wrap gap-2.5 pt-3">
                 <Button size="sm" onClick={downloadVc}>
                   <Download className="h-3.5 w-3.5" />
                   Export W3C VC
                 </Button>
+                <Button size="sm" variant="outline" onClick={() => setShowVc((v) => !v)}>
+                  {showVc ? "Hide W3C VC JSON" : "Inspect W3C VC JSON"}
+                </Button>
               </div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-2.5 text-center shrink-0">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-white p-3 text-center shrink-0">
               <QRCodeSVG value={passportUrl} size={104} />
-              <p className="text-[10px] font-mono text-[var(--ink-muted)] mt-1">
+              <p className="text-xs font-mono text-[var(--ink-muted)] mt-1.5">
                 /passport/{handle}
               </p>
             </div>
@@ -152,7 +163,7 @@ export default function PublicSkillPassportPage({
         </Card>
 
         {showVc && (
-          <pre className="max-h-72 overflow-auto rounded-[var(--radius-lg)] bg-slate-950 p-4 text-[11px] font-mono text-emerald-300">
+          <pre className="max-h-72 overflow-auto rounded-[var(--radius-lg)] bg-[#111318] p-5 text-xs font-mono text-emerald-300">
             {JSON.stringify(verifiableCredential, null, 2)}
           </pre>
         )}
@@ -160,20 +171,20 @@ export default function PublicSkillPassportPage({
         {/* Verified Skills */}
         <Card>
           <CardHeader>
-            <CardTitle>Evidence-Verified Skill DNA</CardTitle>
+            <CardTitle>Evidence-verified Skill DNA</CardTitle>
             <CardDescription>
-              Every Verified badge is backed by an active, non-expired proof record.
+              Every verified status is backed by an active, non-expired proof record.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
             {skills.map((sk: any) => (
               <div
                 key={sk.id}
-                className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3.5"
+                className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 px-4 py-3.5"
               >
                 <div>
                   <p className="text-sm font-semibold">{sk.skillName}</p>
-                  <p className="text-xs text-[var(--ink-muted)]">
+                  <p className="text-xs text-[var(--ink-muted)] tabular-nums">
                     {sk.domain} · {sk.proficiency}% proficiency
                   </p>
                 </div>
@@ -197,32 +208,32 @@ export default function PublicSkillPassportPage({
         {/* Evidence Timeline */}
         <Card>
           <CardHeader>
-            <CardTitle>Cryptographic Evidence Trail ({evidences.length})</CardTitle>
+            <CardTitle>Cryptographic evidence trail ({evidences.length})</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="divide-y divide-[var(--border-subtle)]">
             {evidences.map((ev: any) => (
               <div
                 key={ev.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3.5"
+                className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
               >
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-[var(--status-verified)]" />
                     <span className="text-sm font-semibold">{ev.title}</span>
-                    <Badge variant="secondary">{ev.sourceType}</Badge>
+                    <span className="text-xs text-[var(--ink-muted)]">{ev.sourceType}</span>
                   </div>
-                  <p className="text-xs text-[var(--ink-secondary)]">{ev.description}</p>
-                  <p className="text-[11px] font-mono text-[var(--ink-muted)]">
-                    Artifact Hash: {ev.artifactHash} · Verified by {ev.verifiedBy ?? "OrbitBridge"}
+                  <p className="text-sm text-[var(--ink-secondary)]">{ev.description}</p>
+                  <p className="text-xs font-mono text-[var(--ink-muted)]">
+                    Hash: {ev.artifactHash} · Verified by {ev.verifiedBy ?? BRAND.name}
                   </p>
                 </div>
                 <a
                   href={ev.proofUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-medium text-[var(--accent-primary)] hover:underline flex items-center gap-1"
+                  className="text-sm font-medium text-[var(--accent-primary)] hover:underline inline-flex items-center gap-1"
                 >
-                  Proof <ExternalLink className="h-3 w-3" />
+                  Inspect proof <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
             ))}
@@ -233,14 +244,14 @@ export default function PublicSkillPassportPage({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" />
-              Instant Credential &amp; Artifact Hash Verifier
+              <ShieldCheck className="h-4 w-4 text-[var(--ink-primary)]" />
+              Instant credential and artifact hash verifier
             </CardTitle>
             <CardDescription>
-              External employer tool: paste any W3C Verifiable Credential JSON or Evidence Artifact Hash to verify integrity &amp; non-expiry in zero-login mode.
+              Paste any W3C Verifiable Credential JSON or Evidence Artifact Hash to verify integrity and non-expiry without signing in.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
               <Button
                 size="sm"
@@ -248,12 +259,10 @@ export default function PublicSkillPassportPage({
                 onClick={() => {
                   const jsonStr = JSON.stringify(verifiableCredential, null, 2);
                   setVerifierInput(jsonStr);
-                  setVerificationResult(
-                    verifyCredentialPayload(jsonStr, evidences)
-                  );
+                  setVerificationResult(verifyCredentialPayload(jsonStr, evidences));
                 }}
               >
-                Load This Passport&apos;s W3C VC
+                Load this passport&apos;s W3C VC
               </Button>
               {evidences[0] && (
                 <Button
@@ -262,21 +271,17 @@ export default function PublicSkillPassportPage({
                   onClick={() => {
                     const hash = evidences[0].artifactHash;
                     setVerifierInput(hash);
-                    setVerificationResult(
-                      verifyCredentialPayload(hash, evidences)
-                    );
+                    setVerificationResult(verifyCredentialPayload(hash, evidences));
                   }}
                 >
-                  Load Sample Artifact Hash
+                  Load sample artifact hash
                 </Button>
               )}
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  const tampered = JSON.parse(
-                    JSON.stringify(verifiableCredential)
-                  );
+                  const tampered = JSON.parse(JSON.stringify(verifiableCredential));
                   tampered.proof.jwsDigest = `${tampered.proof.jwsDigest}X`;
                   const str = JSON.stringify(tampered, null, 2);
                   setVerifierInput(str);
@@ -284,7 +289,7 @@ export default function PublicSkillPassportPage({
                 }}
               >
                 <ShieldAlert className="h-3.5 w-3.5 text-[var(--status-danger)]" />
-                Simulate 1-Char Tamper
+                Simulate 1-char tamper
               </Button>
             </div>
 
@@ -302,18 +307,18 @@ export default function PublicSkillPassportPage({
                 )
               }
             >
-              Verify Credential / Hash Now
+              Verify credential or hash
             </Button>
 
             {verificationResult && (
               <div
-                className={`rounded-[var(--radius-md)] border p-3.5 space-y-2 text-xs ${
+                className={`rounded-[var(--radius-md)] border p-4 space-y-3 text-sm ${
                   verificationResult.valid
                     ? "border-[var(--status-verified-border)] bg-[var(--status-verified-bg)]"
                     : "border-[var(--status-danger-border)] bg-[var(--status-danger-bg)]"
                 }`}
               >
-                <div className="flex items-center justify-between font-bold">
+                <div className="flex items-center justify-between font-semibold">
                   <span
                     className={`flex items-center gap-1.5 ${
                       verificationResult.valid
@@ -327,21 +332,21 @@ export default function PublicSkillPassportPage({
                       <XCircle className="h-4 w-4" />
                     )}
                     {verificationResult.valid
-                      ? "CRYPTOGRAPHIC VERIFICATION PASSED"
-                      : "VERIFICATION FAILED"}
+                      ? "Cryptographic verification passed"
+                      : "Verification failed"}
                   </span>
                   <Badge variant={verificationResult.valid ? "verified" : "danger"}>
-                    {verificationResult.mode.toUpperCase()}
+                    {verificationResult.mode}
                   </Badge>
                 </div>
                 <p className="text-[var(--ink-primary)]">
                   {verificationResult.summary}
                 </p>
-                <div className="grid gap-1.5 sm:grid-cols-2 pt-1">
+                <div className="grid gap-2 sm:grid-cols-2">
                   {verificationResult.checks.map((chk) => (
                     <div
                       key={chk.label}
-                      className="rounded bg-white/85 border px-2.5 py-1.5 flex items-start gap-1.5"
+                      className="rounded-[var(--radius-sm)] bg-white/90 border border-[var(--border-subtle)] px-3 py-2 flex items-start gap-2 text-xs"
                     >
                       {chk.passed ? (
                         <CheckCircle2 className="h-3.5 w-3.5 text-[var(--status-verified)] shrink-0 mt-0.5" />
@@ -349,10 +354,8 @@ export default function PublicSkillPassportPage({
                         <XCircle className="h-3.5 w-3.5 text-[var(--status-danger)] shrink-0 mt-0.5" />
                       )}
                       <div>
-                        <p className="font-semibold">{chk.label}</p>
-                        <p className="text-[11px] text-[var(--ink-muted)]">
-                          {chk.detail}
-                        </p>
+                        <p className="font-semibold text-[var(--ink-primary)]">{chk.label}</p>
+                        <p className="text-[var(--ink-muted)]">{chk.detail}</p>
                       </div>
                     </div>
                   ))}
@@ -363,17 +366,19 @@ export default function PublicSkillPassportPage({
         </Card>
 
         {(defenseSessions.length > 0 || bountyWins.length > 0) && (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2">
             {defenseSessions.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">AI Code Defense Verdicts</CardTitle>
+                  <CardTitle>AI Code Defense verdicts</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
+                <CardContent className="divide-y divide-[var(--border-subtle)]">
                   {defenseSessions.map((d: any) => (
-                    <div key={d.id} className="text-xs flex justify-between border-b pb-2">
-                      <span>{d.skillName} ({d.repoName})</span>
-                      <Badge variant="verified">{d.overallScore}% Passed</Badge>
+                    <div key={d.id} className="text-sm flex justify-between items-center py-2.5 first:pt-0 last:pb-0">
+                      <span>
+                        {d.skillName} ({d.repoName})
+                      </span>
+                      <Badge variant="verified">{d.overallScore}% passed</Badge>
                     </div>
                   ))}
                 </CardContent>
@@ -382,13 +387,15 @@ export default function PublicSkillPassportPage({
             {bountyWins.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Industry Micro-Bounty Awards</CardTitle>
+                  <CardTitle>Industry micro-bounty awards</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
+                <CardContent className="divide-y divide-[var(--border-subtle)]">
                   {bountyWins.map((b: any) => (
-                    <div key={b.id} className="text-xs flex justify-between border-b pb-2">
+                    <div key={b.id} className="text-sm flex justify-between items-center py-2.5 first:pt-0 last:pb-0">
                       <span>{b.bountyTitle}</span>
-                      <Badge variant="verified">{b.rubricScore}% · {b.status}</Badge>
+                      <Badge variant="verified">
+                        {b.rubricScore}% · {b.status}
+                      </Badge>
                     </div>
                   ))}
                 </CardContent>

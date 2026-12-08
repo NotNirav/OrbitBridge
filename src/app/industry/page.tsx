@@ -15,8 +15,8 @@ import {
   AlertTriangle,
   ArrowRight,
   Cpu,
+  Lightbulb,
   PackageCheck,
-  Sparkles,
   Workflow,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
@@ -77,7 +77,7 @@ export default function IndustryOpsPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Operational Efficiency</CardDescription>
-              <CardTitle className="text-2xl">{latestOps.efficiencyScore}%</CardTitle>
+              <CardTitle className="text-3xl tabular-nums">{latestOps.efficiencyScore}%</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-[var(--status-verified)]">
               SLA Compliance: {latestOps.slaCompliancePct}%
@@ -87,7 +87,7 @@ export default function IndustryOpsPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Sprint & Ops Velocity</CardDescription>
-              <CardTitle className="text-2xl">{latestOps.sprintVelocity} pts</CardTitle>
+              <CardTitle className="text-3xl tabular-nums">{latestOps.sprintVelocity} pts</CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-[var(--ink-muted)]">
               INR {latestOps.revenueImpactLakhs}L operational impact
@@ -97,7 +97,7 @@ export default function IndustryOpsPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Inventory Health Alerts</CardDescription>
-              <CardTitle className="text-2xl text-[var(--status-danger)]">
+              <CardTitle className="text-3xl tabular-nums text-[var(--status-danger)]">
                 {inventoryAnalysis.criticalCount} Critical · {inventoryAnalysis.warningCount} Low
               </CardTitle>
             </CardHeader>
@@ -109,7 +109,7 @@ export default function IndustryOpsPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Workforce Skill Readiness</CardDescription>
-              <CardTitle className="text-2xl">{latestOps.workforceReadinessPct}%</CardTitle>
+              <CardTitle className="text-3xl tabular-nums">{latestOps.workforceReadinessPct}%</CardTitle>
             </CardHeader>
             <CardContent>
               <Link
@@ -134,22 +134,22 @@ export default function IndustryOpsPage() {
             <CardContent className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={ws?.opsMetrics ?? []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="period" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e6e7ec" />
+                  <XAxis dataKey="period" tick={{ fontSize: 12, fill: "#646975" }} />
+                  <YAxis tick={{ fontSize: 12, fill: "#646975" }} />
                   <Tooltip />
                   <Area
                     type="monotone"
                     dataKey="efficiencyScore"
                     name="Efficiency %"
-                    stroke="#2563eb"
-                    fill="#dbeafe"
+                    stroke="#141416"
+                    fill="#e8eaee"
                   />
                   <Area
                     type="monotone"
                     dataKey="workforceReadinessPct"
                     name="Readiness %"
-                    stroke="#059669"
+                    stroke="#0c7a6d"
                     fill="#d1fae5"
                   />
                 </AreaChart>
@@ -161,7 +161,7 @@ export default function IndustryOpsPage() {
           <Card className="lg:col-span-5">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[var(--accent-indigo)]" />
+                <Lightbulb className="h-4 w-4 text-[var(--ink-primary)]" />
                 AI Decision Intelligence Panel
               </CardTitle>
               <CardDescription>

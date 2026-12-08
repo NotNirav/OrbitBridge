@@ -7,7 +7,7 @@ import { Background, Controls, ReactFlow } from "@xyflow/react";
 import {
   CheckCircle2,
   Play,
-  Sparkles,
+  Send,
   Terminal,
   XCircle,
 } from "lucide-react";
@@ -213,7 +213,7 @@ export default function MockDrivePage() {
           <TabsContent value="round1">
             <Card>
               <CardHeader>
-                <CardTitle>Round 1 — Systems & Quantitative Aptitude</CardTitle>
+                <CardTitle>Round 1: Systems and Quantitative Aptitude</CardTitle>
                 <CardDescription>Current Score: {aptScore}%</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -256,7 +256,7 @@ export default function MockDrivePage() {
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <Terminal className="h-4 w-4 text-[var(--accent-primary)]" />
-                    Round 2 — Monaco IDE + Sandboxed Web Worker Runner
+                    Round 2: Monaco IDE and Sandboxed Web Worker Runner
                   </CardTitle>
                   <CardDescription>
                     {codingQuestion?.prompt ??
@@ -321,7 +321,7 @@ export default function MockDrivePage() {
           <TabsContent value="round3">
             <Card>
               <CardHeader>
-                <CardTitle>Round 3 — AI Technical Interviewer</CardTitle>
+                <CardTitle>Round 3: AI Technical Interviewer</CardTitle>
                 <CardDescription>
                   Tailored to your target role with real-time follow-up evaluation.
                 </CardDescription>
@@ -345,7 +345,7 @@ export default function MockDrivePage() {
                 />
                 <div className="flex flex-wrap gap-2">
                   <Button onClick={submitInterviewTurn} disabled={evaluatingInt}>
-                    <Sparkles className="h-4 w-4" />
+                    <Send className="h-4 w-4" />
                     {evaluatingInt ? "Evaluating..." : "Submit Interview Answer"}
                   </Button>
                   <Button variant="verified" onClick={finalizeDiagnostic}>

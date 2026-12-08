@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Code2, ShieldCheck, Sparkles } from "lucide-react";
+import { CheckCircle2, Code2, Play, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
 import { Badge } from "@/components/ui/badge";
@@ -87,8 +87,8 @@ export default function CodeDefensePage() {
       await refresh();
       notify(
         json.session.passed
-          ? `Code Defense Passed (${json.session.overallScore}%) — Skill upgraded to Verified!`
-          : `Score ${json.session.overallScore}% — review feedback and retry.`,
+          ? `Code Defense passed (${json.session.overallScore}%). Skill upgraded to Verified.`
+          : `Score ${json.session.overallScore}%. Review feedback and retry.`,
         json.session.passed ? "success" : "info"
       );
     } finally {
@@ -100,7 +100,7 @@ export default function CodeDefensePage() {
     <AppShell
       suite="student"
       title="AI Code Defense Verifier"
-      subtitle="Verify genuine authorship via 3 repo-specific architectural & debugging questions—never unreliable AI-code detectors."
+      subtitle="Verify genuine authorship via 3 repo-specific architectural and debugging questions instead of unreliable AI-code detectors."
     >
       <div className="space-y-6">
         <Card>
@@ -124,7 +124,7 @@ export default function CodeDefensePage() {
               </Select>
             </div>
             <Button onClick={startDefense} disabled={loadingStart}>
-              <Sparkles className="h-4 w-4" />
+              <Play className="h-4 w-4" />
               {loadingStart ? "Generating Questions..." : "Start 3-Question Code Defense"}
             </Button>
           </CardContent>

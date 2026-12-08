@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Sparkles } from "lucide-react";
+import { CheckCircle2, Layers } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
 import { Badge } from "@/components/ui/badge";
@@ -72,8 +72,8 @@ export default function StudentBountiesPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1">
-                  <p className="text-[11px] font-semibold uppercase text-[var(--ink-muted)]">
-                    Evaluation Rubric · Awards {b.skillName}
+                  <p className="text-xs font-medium text-[var(--ink-muted)]">
+                    Evaluation rubric · Awards {b.skillName}
                   </p>
                   <ul className="list-disc pl-4 text-xs text-[var(--ink-secondary)]">
                     {b.rubricCriteria.map((c, idx) => (
@@ -116,8 +116,8 @@ export default function StudentBountiesPage() {
                     onClick={() => setSelectedBountyId(b.id)}
                     className="w-full"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Accept & Submit Sprint Solution
+                    <Layers className="h-3.5 w-3.5" />
+                    Accept and submit sprint solution
                   </Button>
                 )}
               </CardContent>

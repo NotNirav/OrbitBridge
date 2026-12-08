@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, CheckCircle2, Sparkles, UploadCloud } from "lucide-react";
+import { BookOpen, CheckCircle2, UploadCloud, Wand2 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
 import { Badge } from "@/components/ui/badge";
@@ -123,7 +123,7 @@ export default function StudentAcademicsPage() {
                   required
                 />
                 <Button type="submit" disabled={copilotLoading}>
-                  <Sparkles className="h-4 w-4" />
+                  <Wand2 className="h-4 w-4" />
                   {copilotLoading ? "Synthesizing..." : "Generate Study Pack & Viva Prep"}
                 </Button>
               </form>
@@ -190,8 +190,8 @@ export default function StudentAcademicsPage() {
                 {studyPack.summary}
               </p>
               <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-2">
-                  Spaced-Repetition Flashcards (Click to Flip)
+                <h4 className="text-sm font-semibold text-[var(--ink-secondary)] mb-2">
+                  Spaced-repetition flashcards (click to flip)
                 </h4>
                 <div className="grid gap-3 md:grid-cols-3">
                   {studyPack.flashcards.map((fc, idx) => (
@@ -212,8 +212,8 @@ export default function StudentAcademicsPage() {
                 </div>
               </div>
               <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-2">
-                  Viva Practice Questions
+                <h4 className="text-sm font-semibold text-[var(--ink-secondary)] mb-2">
+                  Viva practice questions
                 </h4>
                 <ul className="space-y-1.5 text-xs text-[var(--ink-secondary)] list-disc pl-5">
                   {studyPack.vivaQuestions.map((q, i) => (

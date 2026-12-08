@@ -9,11 +9,11 @@ import {
   CheckCircle2,
   Clock,
   Code2,
+  FileText,
   Flame,
   GitBranch,
   Map as MapIcon,
   QrCode,
-  Sparkles,
   Terminal,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
@@ -58,7 +58,7 @@ export default function StudentHomePage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Verified Skill DNA</CardDescription>
-              <CardTitle className="text-2xl">
+              <CardTitle className="text-3xl tabular-nums">
                 {verifiedSkills.length} / {mySkills.length}
               </CardTitle>
             </CardHeader>
@@ -79,7 +79,7 @@ export default function StudentHomePage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Latest Mock Drive Score</CardDescription>
-              <CardTitle className="text-2xl">
+              <CardTitle className="text-3xl tabular-nums">
                 {myAttempts[0]?.overallScore ?? 88}%
               </CardTitle>
             </CardHeader>
@@ -99,7 +99,7 @@ export default function StudentHomePage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Active Micro-Bounties</CardDescription>
-              <CardTitle className="text-2xl">{ws?.bounties.length ?? 0}</CardTitle>
+              <CardTitle className="text-3xl tabular-nums">{ws?.bounties.length ?? 0}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-[var(--ink-muted)]">
@@ -121,8 +121,10 @@ export default function StudentHomePage() {
                 /passport/{profile?.handle ?? "aarav-sharma"}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex items-center justify-between">
-              <Badge variant="verified">W3C VC Ready</Badge>
+            <CardContent className="flex items-center justify-between gap-2">
+              <Badge variant="verified" className="whitespace-nowrap shrink-0">
+                W3C VC Ready
+              </Badge>
               <Button size="sm" variant="outline" asChild>
                 <Link href={`/passport/${profile?.handle ?? "aarav-sharma"}`}>
                   <QrCode className="h-3.5 w-3.5" />
@@ -134,7 +136,7 @@ export default function StudentHomePage() {
         </div>
 
         {/* Active Career Roadmap & Daily Momentum */}
-        <Card className="border-[var(--accent-primary)]/30">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-3 pb-3">
             <div>
               <CardTitle className="flex items-center gap-2">
@@ -231,9 +233,9 @@ export default function StudentHomePage() {
             className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--accent-primary)] transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Sparkles className="h-5 w-5 text-[var(--status-verified)]" />
+              <FileText className="h-5 w-5 text-[var(--status-verified)]" />
               <div>
-                <p className="text-sm font-semibold">1-Click Tailored Resume</p>
+                <p className="text-sm font-semibold">Tailored Dynamic Resume</p>
                 <p className="text-xs text-[var(--ink-muted)]">Evidence-linked + QR PDF</p>
               </div>
             </div>
@@ -312,7 +314,7 @@ export default function StudentHomePage() {
                 >
                   <div>
                     <p className="text-sm font-semibold">
-                      {d.companyName} — {d.roleTitle}
+                      {d.companyName} · {d.roleTitle}
                     </p>
                     <p className="text-xs text-[var(--ink-muted)]">
                       {d.packageLpa} LPA · {d.venueName} · {d.driveDate}
