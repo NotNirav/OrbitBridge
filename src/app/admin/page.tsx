@@ -467,9 +467,13 @@ export default function AdminDashboardPage() {
                         {crm.companyName} · {crm.contactName}
                       </span>
                       <Select
+                        aria-label={`Update status for ${crm.companyName}`}
                         value={crm.status}
                         onChange={(e) =>
-                          updateCrmStatus(crm.id, e.target.value as any)
+                          updateCrmStatus(
+                            crm.id,
+                            e.target.value as "Confirmed" | "In Talks" | "Follow-up Due"
+                          )
                         }
                         className="h-7 w-32 text-xs"
                       >
@@ -503,8 +507,13 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <Select
+                    aria-label="CRM partner status"
                     value={crmStatus}
-                    onChange={(e) => setCrmStatus(e.target.value as any)}
+                    onChange={(e) =>
+                      setCrmStatus(
+                        e.target.value as "Confirmed" | "In Talks" | "Follow-up Due"
+                      )
+                    }
                   >
                     <option value="In Talks">In Talks</option>
                     <option value="Confirmed">Confirmed</option>

@@ -8,7 +8,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-15.3-black)](#7-technology-stack)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8_Strict-3178C6)](#7-technology-stack)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_RLS-3ECF8E)](#7-technology-stack)
-[![Vitest](https://img.shields.io/badge/Vitest-12_Suites_%7C_30_Tests_Passing-6E9F18)](#12-screenshots-sample-inputsoutputs--testing-evidence)
+[![Vitest](https://img.shields.io/badge/Vitest-14_Suites_%7C_41_Tests_Passing-6E9F18)](#12-screenshots-sample-inputsoutputs--testing-evidence)
 
 **Quick Links for Evaluators:** [Live Application](https://orbitbridge-ten.vercel.app) · [Demo Video Walkthrough](https://youtu.be/lPfHONSBOKc) · [Public Sample Passport (CS)](https://orbitbridge-ten.vercel.app/passport/aarav-sharma) · [Public Sample Passport (Non-CS)](https://orbitbridge-ten.vercel.app/passport/meera-nair) · [Technical Architecture](./ARCHITECTURE.md) · [LLM Project Summary (`llms.txt`)](./llms.txt)
 
@@ -145,7 +145,7 @@ sequenceDiagram
 | **Backend & Security** | Next.js App Router Route Handlers (40 endpoints in `src/app/api/`), `zod`, safe JSON body parser (`src/lib/http/parse-json.ts`), sliding-window rate limiter (`src/lib/security/rate-limit.ts`), global security headers (`src/middleware.ts`), `error.tsx` & `not-found.tsx` boundaries | Co-located full-stack TypeScript API where every mutating endpoint safely rejects malformed JSON and invalid payloads with structured HTTP `400` responses, paired with strict CSP/security headers. |
 | **Database & Multi-Tenant Auth** | Supabase (`@supabase/supabase-js`, `@supabase/ssr`), PostgreSQL (37 tables, Row-Level Security via `current_user_tenant_ids()`, append-only `audit_log` trigger), Hybrid Auth + 1-Click Demo Persona Switcher | Production-grade multi-tenant data isolation enforced at the PostgreSQL layer, paired with an automatic in-memory runtime store so evaluators can test every workflow immediately even without provisioning external credentials. |
 | **AI & External Connectors** | `@google/genai` (`gemini-3.5-flash-lite`) + deterministic fallback engine, GitHub REST API v3 (`src/lib/integrations/github.ts`), isolated Browser Web Worker JS test runner (`src/lib/integrations/code-runner.ts`), Resend API + simulated outreach tracker (`src/lib/integrations/outreach.ts`) | Real live integrations when keys are configured, with zero-crash deterministic fallbacks and an infinite-loop-guarded browser sandbox (`2500ms` timeout) for safe code execution. |
-| **Testing & DevOps** | Vitest `3.1.4`, `@testing-library/react`, `jsdom`, ESLint `9` (`eslint-config-next`), Vercel | Sub-second unit & edge-case test suite across 12 test suites (`30` tests passing) and live production deployment on Vercel. |
+| **Testing & DevOps** | Vitest `3.1.4`, `@testing-library/react`, `jsdom`, ESLint `9` (`eslint-config-next`), Vercel | Fast unit, API route integration, invalid-input, and React UI/accessibility test suite across 14 test suites (`41` tests passing) and live production deployment on Vercel. |
 
 ---
 
@@ -222,7 +222,7 @@ Run these SQL files **in exact order** inside the Supabase SQL Editor:
 # Start local development server at http://localhost:3000
 npm run dev
 
-# Run full verification suite (TypeScript, ESLint, 12 Vitest suites / 30 tests, production build)
+# Run full verification suite (TypeScript, ESLint, 14 Vitest suites / 41 tests, production build)
 npx tsc --noEmit
 npm run lint
 npm run test
@@ -348,7 +348,7 @@ npm run build
 ```text
 > npx tsc --noEmit          # Exit 0 — zero TypeScript errors (strict mode)
 > npm run lint              # Exit 0 — ✔ No ESLint warnings or errors
-> npm run test              # Exit 0 — 12 Test Files passed | 30 Tests passed (~0.9s)
+> npm run test              # Exit 0 — 14 Test Files passed | 41 Tests passed (~3.5s)
   ✓ tests/skill-graph.test.ts (5 tests)        — evidence gating, expiry, W3C VC tamper detection
   ✓ tests/eligibility.test.ts (2 tests)        — versioned predicates & failure reason codes
   ✓ tests/fairness-simulator.test.ts (2 tests) — Four-Fifths (0.80) alerts & bootcamp uplift
@@ -361,5 +361,7 @@ npm run build
   ✓ tests/audit-chain.test.ts (1 test)         — SHA-256 hash chaining & tamper detection
   ✓ tests/accreditation-export.test.ts (1 test)— NAAC/NIRF metrics & multi-sheet .xlsx buffer
   ✓ tests/input-validation.test.ts (8 tests)   — malformed JSON (400), rate limits & edge inputs
+  ✓ tests/api-routes.test.ts (6 tests)         — live Next.js API route workflows, 400/404 & tamper guards
+  ✓ tests/ui-accessibility.test.tsx (5 tests)  — React Testing Library UI primitives & a11y landmarks
 > npm run build             # Exit 0 — Next.js 15 production build verified
 ```

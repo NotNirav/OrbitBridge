@@ -66,6 +66,9 @@ export function CommandPalette() {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="OrbitBridge Global Command Palette"
       className="no-print fixed inset-0 z-50 flex items-start justify-center bg-black/45 pt-20 p-4 backdrop-blur-xs"
       onClick={() => setCommandOpen(false)}
     >
@@ -75,14 +78,16 @@ export function CommandPalette() {
       >
         <Command label="OrbitBridge Global Command Palette">
           <div className="flex items-center border-b border-[var(--border-subtle)] px-4">
-            <Search className="mr-2.5 h-4 w-4 text-[var(--ink-muted)]" />
+            <Search className="mr-2.5 h-4 w-4 text-[var(--ink-muted)]" aria-hidden="true" />
             <Command.Input
               autoFocus
+              aria-label="Search workspaces, personas, bounties, and passports"
               placeholder="Jump to any workspace, persona, bounty, drive, or student passport..."
               className="flex h-12 w-full bg-transparent text-sm text-[var(--ink-primary)] outline-none placeholder:text-[var(--ink-muted)]"
             />
             <button
               type="button"
+              aria-label="Close command palette"
               onClick={() => setCommandOpen(false)}
               className="rounded-full border border-[var(--border-subtle)] px-2.5 py-0.5 text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
             >

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCurrencyINR } from "@/lib/utils";
+import type { IndustryBounty } from "@/lib/engines/types";
 
 export default function IndustryBountiesPage() {
   const { data, refresh, notify } = useAppWorkspace();
@@ -101,8 +102,11 @@ export default function IndustryBountiesPage() {
                 />
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Select
+                    aria-label="Bounty domain"
                     value={domain}
-                    onChange={(e) => setDomain(e.target.value as any)}
+                    onChange={(e) =>
+                      setDomain(e.target.value as IndustryBounty["domain"])
+                    }
                   >
                     <option value="CS">CS</option>
                     <option value="Data">Data</option>

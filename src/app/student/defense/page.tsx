@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { CodeDefenseQuestion } from "@/lib/engines/types";
+import type { CodeDefenseQuestion, CodeDefenseSession } from "@/lib/engines/types";
 
 export default function CodeDefensePage() {
   const { data, refresh, notify } = useAppWorkspace();
@@ -29,7 +29,10 @@ export default function CodeDefensePage() {
   } | null>(null);
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<{
+    session: CodeDefenseSession;
+    engine: string;
+  } | null>(null);
 
   const pastDefenses =
     ws?.codeDefenseSessions.filter((d) => d.studentId === profile?.id) ?? [];
@@ -199,7 +202,7 @@ export default function CodeDefensePage() {
               </div>
             </CardHeader>
             <CardContent className="space-y-2.5">
-              {result.session.answers.map((a: any, idx: number) => (
+              {result.session.answers.map((a, idx: number) => (
                 <div
                   key={a.questionId}
                   className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3 text-xs space-y-1"

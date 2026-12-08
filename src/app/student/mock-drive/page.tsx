@@ -23,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import type { MockDriveAttempt } from "@/lib/engines/types";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -77,7 +78,7 @@ export default function MockDrivePage() {
   } | null>(null);
   const [evaluatingInt, setEvaluatingInt] = useState(false);
 
-  const [finalReport, setFinalReport] = useState<any>(null);
+  const [finalReport, setFinalReport] = useState<MockDriveAttempt | null>(null);
 
   function gradeAptitude() {
     if (aptQuestions.length === 0) return;
@@ -173,7 +174,7 @@ export default function MockDrivePage() {
     ws?.mockAttempts.find((a) => a.studentId === profile?.id) ??
     ws?.mockAttempts[0];
 
-  const roadmapNodes = (latestAttempt?.roadmapSteps ?? []).map((st: any, i: number) => ({
+  const roadmapNodes = (latestAttempt?.roadmapSteps ?? []).map((st, i: number) => ({
     id: st.id,
     position: { x: 40 + i * 280, y: 60 },
     data: { label: `${st.title}\n[${st.skill} · ${st.status.toUpperCase()}]` },
@@ -187,12 +188,13 @@ export default function MockDrivePage() {
       background: st.status === "done" ? "#ecfdf5" : "#eff6ff",
     },
   }));
-  const roadmapEdges = (latestAttempt?.roadmapSteps ?? [])
+  const roadmapSteps = latestAttempt?.roadmapSteps ?? [];
+  const roadmapEdges = roadmapSteps
     .slice(0, -1)
-    .map((st: any, i: number) => ({
+    .map((st, i: number) => ({
       id: `re-${i}`,
       source: st.id,
-      target: latestAttempt.roadmapSteps[i + 1].id,
+      target: roadmapSteps[i + 1].id,
       animated: true,
     }));
 

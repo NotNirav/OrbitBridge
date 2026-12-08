@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import type { WorkflowRunLog } from "@/lib/engines/types";
 
 export default function IndustryWorkflowsPage() {
   const { data, refresh, notify } = useAppWorkspace();
@@ -30,7 +31,7 @@ export default function IndustryWorkflowsPage() {
   const [orderCostInr, setOrderCostInr] = useState(95000);
   const [rubricScore, setRubricScore] = useState(92);
   const [running, setRunning] = useState(false);
-  const [lastRun, setLastRun] = useState<any>(null);
+  const [lastRun, setLastRun] = useState<WorkflowRunLog | null>(null);
 
   // Create Workflow Form
   const [newName, setNewName] = useState("");
@@ -211,7 +212,7 @@ export default function IndustryWorkflowsPage() {
                   <Badge variant="observed">{lastRun.nodeTraces.length} nodes</Badge>
                 </div>
                 <div className="grid gap-2 md:grid-cols-3">
-                  {lastRun.nodeTraces.map((tr: any) => (
+                  {lastRun.nodeTraces.map((tr) => (
                     <div key={tr.nodeId} className="rounded bg-white p-2.5 border text-xs space-y-1">
                       <div className="flex items-center justify-between font-semibold">
                         <span>{tr.label}</span>

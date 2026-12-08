@@ -258,8 +258,13 @@ export default function IndustryPlaybookPage() {
                   <div className="space-y-1">
                     <label className="text-xs font-medium">Category</label>
                     <Select
+                      aria-label="Target category"
                       value={targetCategory}
-                      onChange={(e) => setTargetCategory(e.target.value as any)}
+                      onChange={(e) =>
+                        setTargetCategory(
+                          e.target.value as "Hiring" | "Operations" | "Bounties"
+                        )
+                      }
                     >
                       <option value="Hiring">Hiring</option>
                       <option value="Operations">Operations</option>
@@ -444,8 +449,17 @@ export default function IndustryPlaybookPage() {
                         ))}
                       </Select>
                       <Select
+                        aria-label="Hirer note tag"
                         value={noteTag}
-                        onChange={(e) => setNoteTag(e.target.value as any)}
+                        onChange={(e) =>
+                          setNoteTag(
+                            e.target.value as
+                              | "Strong Hire"
+                              | "Follow-Up Needed"
+                              | "Fast-Track Offer"
+                              | "Technical Deep-Dive"
+                          )
+                        }
                       >
                         <option value="Strong Hire">Strong Hire</option>
                         <option value="Fast-Track Offer">Fast-Track Offer</option>

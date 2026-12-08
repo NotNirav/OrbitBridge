@@ -74,7 +74,7 @@ All core business logic is isolated from React and Next.js inside `src/lib/engin
 | `roadmaps.ts` | `ROADMAP_CATALOG`, `resolveRoadmapTrack`, `validateRoadmapCatalog` | 5 tracks (`backend`, `full-stack`, `ai-data`, `devops`, `mechanical-cad`); DFS cycle validator; auto-marks nodes `verified` whenever the student's linked `skillId` is `verified`. | `tests/roadmaps.test.ts` (2 tests) |
 | `rls-simulator.ts` | `verifyTenantRlsIsolation` | Audits strict zero cross-tenant leakage between `tenant-apex` and `tenant-horizon` across core tenant-scoped collections. | `tests/rls-isolation.test.ts` (2 tests) |
 
-**Automated Test Status**: `12` test files · `30` passing tests (`npm run test`, runs in `< 1s`), including dedicated invalid-input, malformed-JSON, and rate-limiter edge-case tests in `tests/input-validation.test.ts`.
+**Automated Test Status**: `14` test files · `41` passing tests (`npm run test`), covering all 11 pure domain engines, malformed-JSON/rate-limiter edge cases (`tests/input-validation.test.ts`), live Next.js API Route Handler integration (`tests/api-routes.test.ts`), and React Testing Library UI/accessibility boundaries (`tests/ui-accessibility.test.tsx`).
 
 ---
 

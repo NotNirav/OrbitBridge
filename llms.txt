@@ -7,7 +7,7 @@
 - **Chosen Vertical**: **Campus** (Smart Campus OS & Placement Intelligence, with an integrated Industry-Partner Portal for campus micro-bounties and verified talent exchange)
 - **Problem**: Campuses operate in disconnected silos—student resumes lack verifiable proof (especially for non-CS disciplines), opaque placement cutoffs risk demographic bias, campus logistics collide across spreadsheets, and industry R&D/hiring collaborations lack explainable evidence.
 - **Solution**: Four connected suites (`/student`, `/admin`, `/industry`, `/passport/[handle]`) powered by 11 pure TypeScript domain engines, 40 Zod-validated API routes with malformed-JSON protection, PostgreSQL Row-Level Security across 37 tables, human-in-the-loop AI agents, and an append-only SHA-256 audit chain.
-- **Tech Stack**: Next.js 15.3 (App Router), React 19, TypeScript 5.8 (`strict`), Tailwind CSS v4, Supabase PostgreSQL + RLS, `@google/genai` (`gemini-3.5-flash-lite` + deterministic fallback), `@xyflow/react`, `@monaco-editor/react`, `recharts`, `@tanstack/react-table`, `xlsx`, `qrcode.react`, `zod`, Vitest (12 suites / 30 passing tests).
+- **Tech Stack**: Next.js 15.3 (App Router), React 19, TypeScript 5.8 (`strict`), Tailwind CSS v4, Supabase PostgreSQL + RLS, `@google/genai` (`gemini-3.5-flash-lite` + deterministic fallback), `@xyflow/react`, `@monaco-editor/react`, `recharts`, `@tanstack/react-table`, `xlsx`, `qrcode.react`, `zod`, Vitest + React Testing Library (14 suites / 41 passing tests).
 - **Live Application Link**: https://orbitbridge-ten.vercel.app
 - **Demo Video Walkthrough**: https://youtu.be/lPfHONSBOKc
 - **Public Sample Passports**: https://orbitbridge-ten.vercel.app/passport/aarav-sharma , https://orbitbridge-ten.vercel.app/passport/meera-nair
@@ -78,3 +78,5 @@
 - [tests/accreditation-export.test.ts](./tests/accreditation-export.test.ts): Tests NAAC/NIRF aggregation metrics and valid `.xlsx` workbook buffer output.
 - [tests/roadmaps.test.ts](./tests/roadmaps.test.ts): Tests DAG acyclicity across all 5 career roadmap tracks and automatic verified-skill syncing.
 - [tests/input-validation.test.ts](./tests/input-validation.test.ts): Tests malformed JSON HTTP `400` responses, sliding-window rate limiting, zero burn-rate safety, missing student fields, inverted schedule timestamps, and empty audit chains.
+- [tests/api-routes.test.ts](./tests/api-routes.test.ts): End-to-end integration tests invoking actual Next.js API Route Handlers for audit-chain checks, tamper detection, fairness simulation, human-in-the-loop agent review, talent matching, public passports, and malformed input guards (`400`/`404`).
+- [tests/ui-accessibility.test.tsx](./tests/ui-accessibility.test.tsx): React Testing Library + jsdom accessibility tests verifying `<Button>` default type safety, semantic badges, and accessible `<main id="main-content">` error/404 recovery boundaries.

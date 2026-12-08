@@ -9,10 +9,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type {
+  EligibilityCheckResult,
+  EligibilityRuleVersion,
+  PlacementDrive,
+} from "@/lib/engines/types";
+
+interface StudentDriveRow {
+  drive: PlacementDrive;
+  rule?: EligibilityRuleVersion;
+  eligibility?: EligibilityCheckResult;
+}
 
 export default function StudentDrivesPage() {
   const { data, refresh, notify } = useAppWorkspace();
-  const [driveRows, setDriveRows] = useState<any[]>([]);
+  const [driveRows, setDriveRows] = useState<StudentDriveRow[]>([]);
   const [appealDriveId, setAppealDriveId] = useState<string | null>(null);
   const [appealReason, setAppealReason] = useState("");
   const [appealUrl, setAppealUrl] = useState("");
@@ -109,7 +120,7 @@ export default function StudentDrivesPage() {
                           {eligibility.eligible ? "ELIGIBLE" : "BLOCKED"}
                         </Badge>
                       </div>
-                      {eligibility.predicateResults.map((p: any) => (
+                      {eligibility.predicateResults.map((p) => (
                         <div
                           key={p.predicateId}
                           className="flex items-center justify-between text-xs"

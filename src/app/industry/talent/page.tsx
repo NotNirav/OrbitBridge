@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, ExternalLink, Lock, QrCode, StickyNote, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
@@ -11,6 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { ExplainableTalentMatch } from "@/lib/engines/matcher";
+import type { HirerNote } from "@/lib/engines/types";
 
 export default function IndustryTalentPage() {
   const { data, refresh, notify } = useAppWorkspace();
@@ -18,29 +20,26 @@ export default function IndustryTalentPage() {
 
   const [selectedSkill, setSelectedSkill] = useState("sk-ts");
   const [minCgpa, setMinCgpa] = useState(7.0);
-  const [matches, setMatches] = useState<any[]>([]);
+  const [matches, setMatches] = useState<ExplainableTalentMatch[]>([]);
   const [driveId, setDriveId] = useState(ws?.drives[0]?.id ?? "drv-nexus-1");
   const [noteOpenId, setNoteOpenId] = useState<string | null>(null);
-  const [noteTag, setNoteTag] = useState<
-    "Strong Hire" | "Follow-Up Needed" | "Fast-Track Offer" | "Technical Deep-Dive"
-  >("Strong Hire");
+  const [noteTag, setNoteTag] = useState<HirerNote["tag"]>("Strong Hire");
   const [noteText, setNoteText] = useState("");
 
-  async function searchTalent() {
+  const searchTalent = useCallback(async () => {
     const res = await fetch(
       `/api/industry/talent?skills=${encodeURIComponent(selectedSkill)}&minCgpa=${minCgpa}`,
       { cache: "no-store" }
     );
     if (res.ok) {
-      const json = await res.json();
+      const json: { matches?: ExplainableTalentMatch[] } = await res.json();
       setMatches(json.matches ?? []);
     }
-  }
+  }, [selectedSkill, minCgpa]);
 
   useEffect(() => {
-    searchTalent();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSkill, minCgpa, data?.session.tenant.id]);
+    void searchTalent();
+  }, [searchTalent, data?.session.tenant.id]);
 
   async function updatePipeline(
     studentId: string,
@@ -186,7 +185,7 @@ export default function IndustryTalentPage() {
                     <p className="text-[11px] font-semibold text-[var(--ink-muted)]">
                       Clickable Proof Trail:
                     </p>
-                    {m.evidenceLinks.slice(0, 2).map((ev: any) => (
+                    {m.evidenceLinks.slice(0, 2).map((ev) => (
                       <a
                         key={ev.evidenceId}
                         href={ev.proofUrl}
@@ -257,8 +256,9 @@ export default function IndustryTalentPage() {
                 {noteOpenId === m.student.id && (
                   <div className="space-y-2 pt-2 border-t">
                     <Select
+                      aria-label="Private hirer note tag"
                       value={noteTag}
-                      onChange={(e) => setNoteTag(e.target.value as any)}
+                      onChange={(e) => setNoteTag(e.target.value as HirerNote["tag"])}
                       className="h-8 text-xs"
                     >
                       <option value="Strong Hire">Strong Hire</option>

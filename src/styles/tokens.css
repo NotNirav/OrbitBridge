@@ -16,10 +16,10 @@
   --border-strong: #d3d7e0;
   --border-sidebar: rgba(255, 255, 255, 0.08);
 
-  /* Crisp Graphite Ink (WCAG AA+) */
+  /* Crisp Graphite Ink (WCAG AA+ >= 6.1:1 on canvas & surface) */
   --ink-primary: #14151a;
-  --ink-secondary: #434752;
-  --ink-muted: #6e7381;
+  --ink-secondary: #3f434e;
+  --ink-muted: #565b68;
   --ink-inverse: #fafafa;
   --ink-sidebar: #d4d7e0;
   --ink-sidebar-muted: #8e94a4;

@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { EvidenceSourceType } from "@/lib/engines/types";
+import type { GitHubIngestReport } from "@/lib/integrations/github";
 
 export default function StudentSkillsPage() {
   const { data, refresh, notify } = useAppWorkspace();
@@ -45,7 +46,7 @@ export default function StudentSkillsPage() {
   // GitHub Ingestion State
   const [ghUser, setGhUser] = useState(profile?.githubUsername ?? "vercel");
   const [ghLoading, setGhLoading] = useState(false);
-  const [ghReport, setGhReport] = useState<any>(null);
+  const [ghReport, setGhReport] = useState<GitHubIngestReport | null>(null);
 
   // Non-CS / Evidence Vault State
   const [skillId, setSkillId] = useState(ws?.skillTaxonomy[0]?.id ?? "sk-cad");
@@ -209,14 +210,14 @@ export default function StudentSkillsPage() {
                     </Badge>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {ghReport.detectedLanguages.map((l: any) => (
+                    {ghReport.detectedLanguages.map((l) => (
                       <Badge key={l.language} variant="observed">
                         {l.language} ({l.repoCount})
                       </Badge>
                     ))}
                   </div>
                   <div className="space-y-1 pt-1">
-                    {ghReport.topRepos.slice(0, 3).map((r: any) => (
+                    {ghReport.topRepos.slice(0, 3).map((r) => (
                       <a
                         key={r.fullName}
                         href={r.url}

@@ -68,7 +68,7 @@ export default function LoginPage() {
         </Link>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 pb-16 pt-4">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center px-6 pb-16 pt-4 outline-none">
         <div className="w-full max-w-5xl grid gap-10 lg:grid-cols-12 items-start">
           {/* Sign-in Form */}
           <div className="lg:col-span-5 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-white p-7 sm:p-8 shadow-[var(--shadow-xs)] space-y-6">

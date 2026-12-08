@@ -71,7 +71,7 @@ export default function SignupPage() {
         </Link>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 pb-16 pt-4">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center px-6 pb-16 pt-4 outline-none">
         <div className="w-full max-w-lg rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-white p-7 sm:p-8 shadow-[var(--shadow-xs)] space-y-6">
           <div className="space-y-1.5">
             <h1 className="font-display text-2xl font-semibold tracking-[-0.03em]">

@@ -193,11 +193,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       {/* Floating accessible toast stack */}
       <div
         aria-live="polite"
+        aria-atomic="true"
         className="no-print fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
+            role={t.tone === "error" ? "alert" : "status"}
             className={`rounded-[var(--radius-md)] border px-4 py-2.5 text-xs font-medium shadow-[var(--shadow-md)] ${
               t.tone === "success"
                 ? "bg-[var(--status-verified-bg)] border-[var(--status-verified-border)] text-[var(--status-verified)]"

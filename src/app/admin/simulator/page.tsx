@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import type { WhatIfSimulationResult } from "@/lib/engines/fairness-simulator";
 
 export default function AdminSimulatorPage() {
   const { data, refresh, notify } = useAppWorkspace();
@@ -29,10 +30,10 @@ export default function AdminSimulatorPage() {
   const [requireVerifiedSkill, setRequireVerifiedSkill] = useState(true);
   const [requiredSkillId, setRequiredSkillId] = useState("sk-ts");
   const [bootcampLiftPct, setBootcampLiftPct] = useState(0);
-  const [simResult, setSimResult] = useState<any>(null);
+  const [simResult, setSimResult] = useState<WhatIfSimulationResult | null>(null);
   const [driveId, setDriveId] = useState(ws?.drives[0]?.id ?? "drv-nexus-1");
 
-  async function runSimulation() {
+  const runSimulation = useCallback(async () => {
     const res = await fetch("/api/simulator/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -45,15 +46,14 @@ export default function AdminSimulatorPage() {
       }),
     });
     if (res.ok) {
-      const json = await res.json();
+      const json: { result: WhatIfSimulationResult } = await res.json();
       setSimResult(json.result);
     }
-  }
+  }, [minCgpa, maxBacklogs, requireVerifiedSkill, requiredSkillId, bootcampLiftPct]);
 
   useEffect(() => {
-    runSimulation();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minCgpa, maxBacklogs, requireVerifiedSkill, requiredSkillId, bootcampLiftPct, data?.session.tenant.id]);
+    void runSimulation();
+  }, [runSimulation, data?.session.tenant.id]);
 
   async function publishRuleVersion() {
     const res = await fetch("/api/drives/rules", {
@@ -76,9 +76,9 @@ export default function AdminSimulatorPage() {
   }
 
   const genderGroups =
-    simResult?.dimensions.find((d: any) => d.dimension === "gender")?.groups ?? [];
+    simResult?.dimensions.find((d) => d.dimension === "gender")?.groups ?? [];
   const categoryGroups =
-    simResult?.dimensions.find((d: any) => d.dimension === "category")?.groups ?? [];
+    simResult?.dimensions.find((d) => d.dimension === "category")?.groups ?? [];
 
   return (
     <AppShell

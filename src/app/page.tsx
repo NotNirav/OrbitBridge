@@ -25,12 +25,18 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-md"
+      >
+        Skip to main content
+      </a>
       <HeroSection
         onLaunchFeature={launchFeature}
         onSelectSuite={setActiveSuite}
         onOpenSearch={() => setCommandOpen(true)}
       />
-      <main>
+      <main id="main-content" tabIndex={-1} className="outline-none">
         <AdaptionSections
           activeSuite={activeSuite}
           onSelectSuite={setActiveSuite}
