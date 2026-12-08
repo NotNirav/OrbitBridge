@@ -3,22 +3,21 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
-  Briefcase,
   CalendarDays,
   CheckCircle2,
   Clock,
-  Code2,
-  FileText,
-  Flame,
-  GitBranch,
+  Briefcase,
   Map as MapIcon,
-  QrCode,
-  Terminal,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
 import { resolveRoadmapTrack } from "@/lib/engines/roadmaps";
+import {
+  DotMatrixCard,
+  GradientInsightCard,
+  StageFunnelCard,
+  StripedProgress,
+} from "@/components/dashboard/bento-widgets";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,14 +25,15 @@ import { Progress } from "@/components/ui/progress";
 import { formatDateTimeShort } from "@/lib/utils";
 
 export default function StudentHomePage() {
-  const { data } = useAppWorkspace();
+  const { data, setCommandOpen } = useAppWorkspace();
   const profile = data?.session.profile;
   const ws = data?.workspace;
 
   const mySkills =
     ws?.studentSkills.filter((s) => s.studentId === profile?.id) ?? [];
+  const evidenceLinked = mySkills.filter((s) => s.evidenceIds.length > 0);
   const verifiedSkills = mySkills.filter((s) => s.status === "verified");
-  const defendedCount = verifiedSkills.filter((s) => s.defended).length;
+  const defendedSkills = verifiedSkills.filter((s) => s.defended);
   const upcomingEvents = ws?.campusEvents ?? [];
   const upcomingDrives = ws?.drives ?? [];
   const myTickets =
@@ -46,244 +46,235 @@ export default function StudentHomePage() {
     ws?.roadmapProgress ?? undefined
   );
 
+  const mockScore = myAttempts[0]?.overallScore ?? 88;
+  const verifiedPct =
+    mySkills.length > 0
+      ? Math.round((verifiedSkills.length / mySkills.length) * 100)
+      : 0;
+  const defendedPct =
+    verifiedSkills.length > 0
+      ? Math.round((defendedSkills.length / verifiedSkills.length) * 100)
+      : 0;
+  const streakDays = ws?.roadmapProgress?.streakDays ?? 6;
+
   return (
     <AppShell
       suite="student"
-      title={`Welcome back, ${profile?.fullName ?? "Student"}`}
-      subtitle={`${profile?.branch ?? "Engineering"} · CGPA ${profile?.cgpa?.toFixed(2) ?? "8.50"} · Target: ${profile?.targetRole ?? "Cloud & Systems Engineer"}`}
+      title={`Overview, ${profile?.fullName?.split(" ")[0] ?? "Student"}`}
+      subtitle={`${profile?.branch ?? "Engineering"} · CGPA ${profile?.cgpa?.toFixed(2) ?? "8.50"} · Target role: ${profile?.targetRole ?? "Cloud & Systems Engineer"}`}
     >
       <div className="space-y-6">
-        {/* Top KPI Row */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Verified Skill DNA</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">
-                {verifiedSkills.length} / {mySkills.length}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Progress
-                value={
-                  mySkills.length > 0
-                    ? (verifiedSkills.length / mySkills.length) * 100
-                    : 0
-                }
+        {/* Row 1: Zentra Primary Bento Row (8-col Funnel + 4-col Striped Summary) */}
+        <div className="grid gap-6 xl:grid-cols-12 items-stretch">
+          <div className="xl:col-span-8 flex flex-col">
+            <StageFunnelCard
+              title="Skill verification progress"
+              subtitle="Click any stage to inspect how your skills move from claimed to cryptographically verified."
+              stages={[
+                {
+                  label: "Tracked skills",
+                  value: `${mySkills.length}`,
+                  pct: 100,
+                  detail: `${mySkills.length} total skills mapped to your profile`,
+                },
+                {
+                  label: "Proof linked",
+                  value: `${evidenceLinked.length}`,
+                  pct:
+                    mySkills.length > 0
+                      ? Math.round((evidenceLinked.length / mySkills.length) * 100)
+                      : 70,
+                  detail: `${evidenceLinked.length} skills backed by repos, labs, or portfolios`,
+                },
+                {
+                  label: "Verified DNA",
+                  value: `${verifiedSkills.length}`,
+                  pct: Math.max(30, verifiedPct),
+                  detail: `${verifiedPct}% of your Skill DNA is actively verified`,
+                },
+                {
+                  label: "Code defended",
+                  value: `${defendedSkills.length}`,
+                  pct: Math.max(24, Math.round((defendedSkills.length / Math.max(1, mySkills.length)) * 100)),
+                  detail: `${defendedSkills.length} skills passed live repo viva`,
+                },
+              ]}
+              actionChips={[
+                { label: "roadmaps", href: "/student/roadmaps" },
+                { label: "code-defense", href: "/student/defense" },
+                { label: "mock-drive", href: "/student/mock-drive" },
+                { label: "resume", href: "/student/resume" },
+              ]}
+              onOpenCommand={() => setCommandOpen(true)}
+            />
+          </div>
+
+          <div className="xl:col-span-4 rounded-[24px] border border-[var(--border-subtle)] bg-white p-6 shadow-[var(--shadow-sm)] flex flex-col justify-between gap-6">
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-semibold tracking-[-0.02em]">
+                  Placement readiness
+                </h2>
+                <Link
+                  href="/student/mock-drive"
+                  className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  Run mock drive
+                </Link>
+              </div>
+              <p className="font-display text-5xl font-semibold tracking-[-0.04em] tabular-nums pt-2">
+                {mockScore}%
+              </p>
+              <p className="text-sm text-[var(--ink-muted)]">
+                Latest combined Mock Drive diagnostic score
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <StripedProgress
+                label="Verified Skill DNA"
+                valueLabel={`${verifiedSkills.length} / ${mySkills.length}`}
+                pct={verifiedPct}
+                tone="green"
               />
-              <p className="text-xs text-[var(--ink-muted)]">
-                {defendedCount} Code-Defended · Zero unverified claims
-              </p>
-            </CardContent>
-          </Card>
+              <StripedProgress
+                label="Active Career Roadmap"
+                valueLabel={`${activeRoadmap.stats.completionPct}%`}
+                pct={activeRoadmap.stats.completionPct}
+                tone="blue"
+              />
+              <StripedProgress
+                label="Code-Defended Proofs"
+                valueLabel={`${defendedSkills.length} / ${Math.max(1, verifiedSkills.length)}`}
+                pct={defendedPct}
+                tone="pink"
+              />
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Latest Mock Drive Score</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">
-                {myAttempts[0]?.overallScore ?? 88}%
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-[var(--ink-muted)]">
-                Aptitude + Monaco WebWorker + AI Interviewer
-              </p>
-              <Link
-                href="/student/mock-drive"
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-              >
-                Launch 3-Round Mock Drive <ArrowRight className="h-3 w-3" />
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Active Micro-Bounties</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">{ws?.bounties.length ?? 0}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-[var(--ink-muted)]">
-                Earn Industry-Verified proof & fast-track shortlists
-              </p>
+            <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--ink-muted)]">
+              <span>Active micro-bounties available</span>
               <Link
                 href="/student/bounties"
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                className="font-semibold text-[var(--ink-primary)] hover:underline inline-flex items-center gap-1"
               >
-                Explore Bounties <ArrowRight className="h-3 w-3" />
+                <span>{ws?.bounties.length ?? 0} sprints</span>
+                <ArrowRight className="h-3 w-3" />
               </Link>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Public Skill Passport</CardDescription>
-              <CardTitle className="text-lg truncate">
-                /passport/{profile?.handle ?? "aarav-sharma"}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex items-center justify-between gap-2">
-              <Badge variant="verified" className="whitespace-nowrap shrink-0">
-                W3C VC Ready
-              </Badge>
-              <Button size="sm" variant="outline" asChild>
-                <Link href={`/passport/${profile?.handle ?? "aarav-sharma"}`}>
-                  <QrCode className="h-3.5 w-3.5" />
-                  Open
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
 
-        {/* Active Career Roadmap & Daily Momentum */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-3 pb-3">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <MapIcon className="h-4 w-4 text-[var(--accent-primary)]" />
-                Active Career Roadmap: {activeRoadmap.track.title}
-              </CardTitle>
-              <CardDescription>
-                {activeRoadmap.track.badge} · {activeRoadmap.stats.verifiedCount} nodes auto-verified from Skill DNA
-              </CardDescription>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="warning">
-                <Flame className="h-3 w-3" /> {ws?.roadmapProgress?.streakDays ?? 1}-Day Streak
-              </Badge>
+        {/* Row 2: Secondary Zentra Bento Row (Active Roadmap + Dot Matrix Streak + Gradient Next Step) */}
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-12 items-stretch">
+          <div className="xl:col-span-5 rounded-[24px] border border-[var(--border-subtle)] bg-white p-6 shadow-[var(--shadow-sm)] flex flex-col justify-between gap-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h2 className="font-display text-lg font-semibold tracking-[-0.02em] flex items-center gap-2">
+                  <MapIcon className="h-4 w-4 text-[var(--accent-primary)]" />
+                  <span>{activeRoadmap.track.title}</span>
+                </h2>
+                <p className="text-sm text-[var(--ink-muted)]">
+                  {activeRoadmap.stats.verifiedCount} nodes auto-verified from your Skill DNA
+                </p>
+              </div>
               <Button size="sm" asChild>
-                <Link href="/student/roadmaps">
-                  Open Interactive Tree <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <Link href="/student/roadmaps">Open tree</Link>
               </Button>
             </div>
-          </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-12 items-center">
-            <div className="md:col-span-5 space-y-1.5">
-              <div className="flex justify-between text-xs font-semibold">
-                <span>Track Completion</span>
-                <span>{activeRoadmap.stats.completionPct}%</span>
+
+            <div className="space-y-2.5">
+              <div className="flex justify-between text-sm font-medium">
+                <span className="text-[var(--ink-secondary)]">Track completion</span>
+                <span className="font-semibold tabular-nums">
+                  {activeRoadmap.stats.completionPct}%
+                </span>
               </div>
               <Progress value={activeRoadmap.stats.completionPct} />
             </div>
-            <div className="md:col-span-7 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs">
-              <span>
-                <strong>Daily Focus:</strong>{" "}
-                {activeRoadmap.stats.nextRecommendedNode?.title ??
-                  "All track nodes complete!"}
+
+            <div className="rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-[var(--ink-secondary)]">
+                Next focus:{" "}
+                <strong className="text-[var(--ink-primary)]">
+                  {activeRoadmap.stats.nextRecommendedNode?.title ?? "Track complete"}
+                </strong>
               </span>
               {activeRoadmap.stats.nextRecommendedNode && (
                 <Link
                   href={activeRoadmap.stats.nextRecommendedNode.proveHref}
-                  className="font-semibold text-[var(--accent-primary)] hover:underline"
+                  className="font-semibold text-[var(--accent-primary)] hover:underline text-xs"
                 >
                   {activeRoadmap.stats.nextRecommendedNode.proveLabel} →
                 </Link>
               )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Quick Action Strip */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Link
-            href="/student/skills"
-            className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--accent-primary)] transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <GitBranch className="h-5 w-5 text-[var(--accent-primary)]" />
-              <div>
-                <p className="text-sm font-semibold">Sync GitHub / Non-CS Vault</p>
-                <p className="text-xs text-[var(--ink-muted)]">Ingest repos or CAD/lab proofs</p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 text-[var(--ink-muted)]" />
-          </Link>
+          <div className="xl:col-span-4 flex flex-col">
+            <DotMatrixCard
+              title="Weekly study & proof rhythm"
+              primaryMetric={`${streakDays} days`}
+              peakLabel="Active streak"
+              deltaLabel="Verified nodes"
+              deltaValue={`${verifiedSkills.length} active`}
+              columns={[2, 3, 2, 5, 4, 3, 2]}
+            />
+          </div>
 
-          <Link
-            href="/student/defense"
-            className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--accent-primary)] transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <Code2 className="h-5 w-5 text-[var(--accent-indigo)]" />
-              <div>
-                <p className="text-sm font-semibold">AI Code Defense</p>
-                <p className="text-xs text-[var(--ink-muted)]">Defend code to unlock Verified</p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 text-[var(--ink-muted)]" />
-          </Link>
-
-          <Link
-            href="/student/academics"
-            className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--accent-primary)] transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <BookOpen className="h-5 w-5 text-[var(--accent-secondary)]" />
-              <div>
-                <p className="text-sm font-semibold">AI Study Copilot & Labs</p>
-                <p className="text-xs text-[var(--ink-muted)]">Flashcards + graded proof upload</p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 text-[var(--ink-muted)]" />
-          </Link>
-
-          <Link
-            href="/student/resume"
-            className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--accent-primary)] transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <FileText className="h-5 w-5 text-[var(--status-verified)]" />
-              <div>
-                <p className="text-sm font-semibold">Tailored Dynamic Resume</p>
-                <p className="text-xs text-[var(--ink-muted)]">Evidence-linked + QR PDF</p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 text-[var(--ink-muted)]" />
-          </Link>
+          <div className="md:col-span-2 xl:col-span-3 flex flex-col">
+            <GradientInsightCard
+              label="Next step"
+              headline={`${verifiedPct}%`}
+              summary="Verify one more skill via Code Defense or a Micro-Bounty to unlock top shortlists."
+              ctaLabel="Start Code Defense"
+              ctaHref="/student/defense"
+            />
+          </div>
         </div>
 
-        {/* Two-column Operational Feed */}
+        {/* Row 3: Upcoming Campus Events & Active Placement Drives */}
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <CalendarDays className="h-4 w-4 text-[var(--accent-primary)]" />
-                  Upcoming Campus Events & QR Proof
+                  <span>Upcoming campus events</span>
                 </CardTitle>
                 <CardDescription>
-                  Checking in via QR automatically awards verified Skill DNA evidence.
+                  Checking in via QR automatically adds verified skill evidence.
                 </CardDescription>
               </div>
               <Button size="sm" variant="outline" asChild>
-                <Link href="/student/campus">Manage Campus</Link>
+                <Link href="/student/campus">Manage campus</Link>
               </Button>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="divide-y divide-[var(--border-subtle)]">
               {upcomingEvents.map((ev) => {
                 const checkedIn =
                   profile && ev.checkedInStudentIds.includes(profile.id);
                 return (
                   <div
                     key={ev.id}
-                    className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3"
+                    className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
                   >
-                    <div>
-                      <p className="text-sm font-semibold">{ev.title}</p>
-                      <p className="text-xs text-[var(--ink-muted)]">
-                        {ev.venueName} · {formatDateTimeShort(ev.startTime)} · Awards:{" "}
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate">{ev.title}</p>
+                      <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                        {ev.venueName} · {formatDateTimeShort(ev.startTime)} · Awards{" "}
                         <span className="font-medium text-[var(--ink-primary)]">
                           {ev.awardedSkillName}
                         </span>
                       </p>
                     </div>
                     {checkedIn ? (
-                      <Badge variant="verified">
-                        <CheckCircle2 className="h-3 w-3" /> Checked In
+                      <Badge variant="verified" className="shrink-0">
+                        <CheckCircle2 className="h-3 w-3" /> Checked in
                       </Badge>
                     ) : (
-                      <Badge variant="observed">{ev.category}</Badge>
+                      <Badge variant="observed" className="shrink-0">
+                        {ev.category}
+                      </Badge>
                     )}
                   </div>
                 );
@@ -292,74 +283,86 @@ export default function StudentHomePage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Briefcase className="h-4 w-4 text-[var(--accent-indigo)]" />
-                  Placement Drives & Helpdesk SLA
+                  <span>Active placement drives</span>
                 </CardTitle>
                 <CardDescription>
-                  Transparent versioned eligibility & real-time campus support status.
+                  Inspect rule-by-rule eligibility and track open campus tickets.
                 </CardDescription>
               </div>
               <Button size="sm" variant="outline" asChild>
-                <Link href="/student/drives">Check Eligibility</Link>
+                <Link href="/student/drives">Check eligibility</Link>
               </Button>
             </CardHeader>
-            <CardContent className="space-y-3">
-              {upcomingDrives.slice(0, 3).map((d) => (
-                <div
-                  key={d.id}
-                  className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3"
-                >
-                  <div>
-                    <p className="text-sm font-semibold">
-                      {d.companyName} · {d.roleTitle}
-                    </p>
-                    <p className="text-xs text-[var(--ink-muted)]">
-                      {d.packageLpa} LPA · {d.venueName} · {d.driveDate}
-                    </p>
+            <CardContent className="space-y-4">
+              <div className="divide-y divide-[var(--border-subtle)]">
+                {upcomingDrives.slice(0, 3).map((d) => (
+                  <div
+                    key={d.id}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate">
+                        {d.companyName} · {d.roleTitle}
+                      </p>
+                      <p className="text-xs text-[var(--ink-muted)] mt-0.5 tabular-nums">
+                        {d.packageLpa} LPA · {d.venueName} · {d.driveDate}
+                      </p>
+                    </div>
+                    <Badge variant="secondary" className="shrink-0">
+                      {d.status}
+                    </Badge>
                   </div>
-                  <Badge variant="secondary">{d.status}</Badge>
-                </div>
-              ))}
+                ))}
+              </div>
               {myTickets.length > 0 && (
-                <div className="rounded-[var(--radius-md)] bg-[var(--bg-subtle)] p-3 text-xs flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-[var(--status-warning)]" />
-                    Active Helpdesk Ticket: <strong>{myTickets[0].title}</strong>
+                <div className="rounded-[16px] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-4 py-3 text-xs flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-[var(--ink-secondary)]">
+                    <Clock className="h-3.5 w-3.5 text-[var(--status-warning)] shrink-0" />
+                    <span>
+                      Open ticket: <strong className="text-[var(--ink-primary)]">{myTickets[0].title}</strong>
+                    </span>
                   </span>
-                  <Badge variant="warning">{myTickets[0].slaHours}h SLA</Badge>
+                  <Badge variant="warning" className="shrink-0">
+                    {myTickets[0].slaHours}h SLA
+                  </Badge>
                 </div>
               )}
             </CardContent>
           </Card>
         </div>
 
-        {/* Skill DNA Snapshot */}
+        {/* Row 4: Full Evidence-Gated Skill DNA Snapshot */}
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 flex-wrap">
             <div>
-              <CardTitle className="flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-[var(--status-verified)]" />
-                Your Evidence-Gated Skill DNA
-              </CardTitle>
+              <CardTitle>Your evidence-gated Skill DNA</CardTitle>
               <CardDescription>
-                Strict invariant: skills cannot reach Verified without active, non-expired proof.
+                Skills only turn Verified when backed by active, non-expired proof.
               </CardDescription>
             </div>
-            <Button size="sm" asChild>
-              <Link href="/student/skills">Open Skill Graph</Link>
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" asChild>
+                <Link href="/student/resume">Dynamic resume</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link href="/student/skills">Open Skill Graph</Link>
+              </Button>
+            </div>
           </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {mySkills.map((sk) => (
               <div
                 key={sk.id}
-                className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3.5 space-y-2"
+                className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/55 p-4 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold truncate">{sk.skillName}</span>
+                  <span className="text-sm font-semibold truncate">
+                    {sk.skillName}
+                  </span>
                   <Badge
                     variant={
                       sk.status === "verified"
@@ -370,15 +373,20 @@ export default function StudentHomePage() {
                             ? "indigo"
                             : "observed"
                     }
+                    className="shrink-0"
                   >
                     {sk.status}
                   </Badge>
                 </div>
                 <Progress value={sk.proficiency} />
-                <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
-                  <span>{sk.domain} · {sk.proficiency}%</span>
+                <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] tabular-nums">
                   <span>
-                    {sk.defended ? "Code-Defended" : `${sk.evidenceIds.length} evidence`}
+                    {sk.domain} · {sk.proficiency}%
+                  </span>
+                  <span>
+                    {sk.defended
+                      ? "Code defended"
+                      : `${sk.evidenceIds.length} proof${sk.evidenceIds.length === 1 ? "" : "s"}`}
                   </span>
                 </div>
               </div>

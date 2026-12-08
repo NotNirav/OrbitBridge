@@ -20,10 +20,16 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowUpDown, Briefcase, Building2, CheckCircle2, Search, ShieldCheck, SlidersHorizontal, Target } from "lucide-react";
+import { ArrowUpDown, Briefcase, Search, Target } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAppWorkspace } from "@/components/providers/app-provider";
 import { computeNaacNirfMetrics } from "@/lib/engines/accreditation-export";
+import {
+  DotMatrixCard,
+  GradientInsightCard,
+  StageFunnelCard,
+  StripedProgress,
+} from "@/components/dashboard/bento-widgets";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,7 +52,7 @@ interface StudentCohortRow {
 }
 
 export default function AdminDashboardPage() {
-  const { data, refresh, notify } = useAppWorkspace();
+  const { data, refresh, notify, setCommandOpen } = useAppWorkspace();
   const ws = data?.workspace;
   const tenant = data?.session.tenant;
 
@@ -73,7 +79,7 @@ export default function AdminDashboardPage() {
     });
     if (res.ok) {
       await refresh();
-      notify("Department placement target updated!", "success");
+      notify("Department placement target updated.", "success");
     }
   }
 
@@ -97,7 +103,7 @@ export default function AdminDashboardPage() {
       setCrmNextAction("");
       setCrmNote("");
       await refresh();
-      notify("Recruiter CRM entry logged!", "success");
+      notify("Recruiter CRM entry logged.", "success");
     }
   }
 
@@ -177,14 +183,14 @@ export default function AdminDashboardPage() {
       { accessorKey: "backlogs", header: "Backlogs" },
       {
         accessorKey: "verifiedCount",
-        header: "Verified Skills",
+        header: "Verified skills",
         cell: ({ row }) => (
           <Badge variant={row.original.verifiedCount > 0 ? "verified" : "warning"}>
             {row.original.verifiedCount} verified ({row.original.defendedCount} defended)
           </Badge>
         ),
       },
-      { accessorKey: "targetRole", header: "Target Role" },
+      { accessorKey: "targetRole", header: "Target role" },
     ],
     []
   );
@@ -202,149 +208,216 @@ export default function AdminDashboardPage() {
 
   const openTickets =
     ws?.helpdeskTickets.filter((t) => t.status !== "resolved").length ?? 0;
+  const pendingProposals =
+    ws?.agentProposals.filter((p) => p.status === "pending_human_review").length ?? 0;
+  const pendingAppeals =
+    ws?.appeals.filter((a) => a.status === "pending").length ?? 0;
 
   return (
     <AppShell
       suite="admin"
-      title="Campus & T&P Executive Command Center"
-      subtitle="Unified placement readiness, branch skill-gap heatmaps, facility utilization, and isolated multi-tenant cohort management."
+      title="Campus placement overview"
+      subtitle="Track branch-wise verified skill readiness, placement goals, recruiter pipelines, and tenant-isolated student cohorts."
     >
       <div className="space-y-6">
-        {/* KPIs */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Verified Skill Coverage</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">
+        {/* Row 1: Zentra Bento Hero (8-col Placement Funnel + 4-col Readiness Summary) */}
+        <div className="grid gap-6 xl:grid-cols-12 items-stretch">
+          <div className="xl:col-span-8 flex flex-col">
+            <StageFunnelCard
+              title="Campus placement pipeline"
+              subtitle={`Live cohort readiness and verification metrics inside ${tenant?.name ?? "your campus"}.`}
+              stages={[
+                {
+                  label: "Enrolled cohort",
+                  value: `${metrics?.totalStudents ?? 0}`,
+                  pct: 100,
+                  detail: `${metrics?.totalStudents ?? 0} students isolated to this campus`,
+                },
+                {
+                  label: "Verified proofs",
+                  value: `${metrics?.verifiedSkillsCount ?? 0}`,
+                  pct: 84,
+                  detail: `${metrics?.verifiedSkillsCount ?? 0} active evidence-backed skills`,
+                },
+                {
+                  label: "Code defended",
+                  value: `${metrics?.codeDefendedSkillsCount ?? 0}`,
+                  pct: 64,
+                  detail: `${metrics?.codeDefendedSkillsCount ?? 0} authorship vivas passed (0 AI detectors)`,
+                },
+                {
+                  label: "Applications",
+                  value: `${ws?.driveApplications.length ?? 0}`,
+                  pct: 48,
+                  detail: `${ws?.drives.length ?? 0} active drives · ${pendingAppeals} pending appeals`,
+                },
+              ]}
+              actionChips={[
+                { label: "fairness-simulator", href: "/admin/simulator" },
+                { label: "ai-agents", href: "/admin/agents" },
+                { label: "campus-ops", href: "/admin/campus-ops" },
+                { label: "naac-export", href: "/admin/governance" },
+              ]}
+              onOpenCommand={() => setCommandOpen(true)}
+            />
+          </div>
+
+          <div className="xl:col-span-4 rounded-[24px] border border-[var(--border-subtle)] bg-white p-6 shadow-[var(--shadow-sm)] flex flex-col justify-between gap-6">
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-semibold tracking-[-0.02em]">
+                  Cohort readiness
+                </h2>
+                <Link
+                  href="/admin/governance"
+                  className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  Run RLS audit
+                </Link>
+              </div>
+              <p className="font-display text-5xl font-semibold tracking-[-0.04em] tabular-nums pt-2">
                 {metrics?.overallPlacementReadinessPct ?? 0}%
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-[var(--ink-muted)]">
-              {metrics?.totalStudents ?? 0} tenant students · {metrics?.verifiedSkillsCount ?? 0} verified proofs
-            </CardContent>
-          </Card>
+              </p>
+              <p className="text-sm text-[var(--ink-muted)]">
+                Students meeting verified skill coverage benchmarks
+              </p>
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Code-Defended Proofs</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">
-                {metrics?.codeDefendedSkillsCount ?? 0}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-[var(--status-verified)] flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Authorship-verified (0 AI detectors)
-            </CardContent>
-          </Card>
+            <div className="space-y-4">
+              <StripedProgress
+                label="Verified skill coverage"
+                valueLabel={`${metrics?.overallPlacementReadinessPct ?? 0}%`}
+                pct={metrics?.overallPlacementReadinessPct ?? 0}
+                tone="green"
+              />
+              <StripedProgress
+                label="Active placement drives"
+                valueLabel={`${ws?.drives.length ?? 0} open`}
+                pct={Math.min(100, (ws?.drives.length ?? 1) * 28)}
+                tone="blue"
+              />
+              <StripedProgress
+                label="Agent proposals awaiting review"
+                valueLabel={`${pendingProposals} pending`}
+                pct={Math.min(100, Math.max(18, pendingProposals * 30))}
+                tone="pink"
+              />
+            </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Active Placement Drives</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">{ws?.drives.length ?? 0}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-[var(--ink-muted)]">
-              {ws?.driveApplications.length ?? 0} applications · {ws?.appeals.filter((a) => a.status === "pending").length ?? 0} pending appeals
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Campus Ops & Helpdesk</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">
-                {ws?.campusResources.length ?? 0} Venues · {openTickets} Open
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-[var(--ink-muted)]">
-              {ws?.agentProposals.filter((p) => p.status === "pending_human_review").length ?? 0} AI proposals awaiting human sign-off
-            </CardContent>
-          </Card>
+            <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--ink-muted)]">
+              <span>Pending student eligibility appeals</span>
+              <Link
+                href="/admin/campus-ops"
+                className="font-semibold text-[var(--ink-primary)] hover:underline"
+              >
+                {pendingAppeals} open →
+              </Link>
+            </div>
+          </div>
         </div>
 
-        {/* Quick Navigation */}
-        <div className="flex flex-wrap gap-2.5">
-          <Button asChild>
-            <Link href="/admin/simulator">
-              <SlidersHorizontal className="h-4 w-4" />
-              Open Digital Twin What-If & 4/5ths Fairness Simulator
-            </Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/admin/agents">Review Pending AI Agent Proposals</Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/admin/governance">
-              <ShieldCheck className="h-4 w-4" />
-              Run RLS & Hash-Chain Audit / Export NAAC
-            </Link>
-          </Button>
+        {/* Row 2: Branch Readiness Chart + Campus Ops Dot Matrix + Fairness Gradient Card */}
+        <div className="grid gap-6 lg:grid-cols-12 items-stretch">
+          <Card className="lg:col-span-5">
+            <CardHeader>
+              <CardTitle>Verified readiness by branch</CardTitle>
+              <CardDescription>
+                Branch-level verified skill coverage (%) vs cohort size.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={metrics?.branchSummaries ?? []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e7e9ef" />
+                  <XAxis dataKey="branch" tick={{ fontSize: 12, fill: "#6e7381" }} />
+                  <YAxis tick={{ fontSize: 12, fill: "#6e7381" }} />
+                  <Tooltip />
+                  <Bar
+                    dataKey="verifiedSkillCoveragePct"
+                    name="Verified Coverage %"
+                    fill="#2563eb"
+                    radius={[8, 8, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="totalStudents"
+                    name="Total Students"
+                    fill="#14151a"
+                    radius={[8, 8, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <div className="lg:col-span-4 flex flex-col gap-6">
+            <DotMatrixCard
+              title="Campus venues & helpdesk"
+              primaryMetric={`${ws?.campusResources.length ?? 0} venues`}
+              peakLabel={`${openTickets} open tickets`}
+              deltaLabel="AI queue"
+              deltaValue={`${pendingProposals} pending`}
+              columns={[2, 4, 3, 5, 3, 2, 4]}
+            />
+            <div className="rounded-[24px] border border-[var(--border-subtle)] bg-white p-5 shadow-[var(--shadow-sm)] flex items-center justify-between gap-3">
+              <div>
+                <p className="font-display text-sm font-semibold">
+                  Human-in-the-loop agent review
+                </p>
+                <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                  {pendingProposals} AI recommendations awaiting officer sign-off.
+                </p>
+              </div>
+              <Button size="sm" variant="outline" asChild>
+                <Link href="/admin/agents">Review</Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-3 flex flex-col">
+            <GradientInsightCard
+              label="Fairness check"
+              headline="0.80+"
+              summary="Simulate CGPA cutoffs and 2-week bootcamps against the Four-Fifths benchmark before publishing drives."
+              ctaLabel="Open simulator"
+              ctaHref="/admin/simulator"
+            />
+          </div>
         </div>
 
-        {/* Cohort Skill-Gap & Branch Outcomes Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-[var(--accent-primary)]" />
-              Cohort Skill-Gap & Verified Readiness by Branch
-            </CardTitle>
-            <CardDescription>
-              Live branch-level verified skill coverage (%) and average CGPA inside {tenant?.name}.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={metrics?.branchSummaries ?? []}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e6e7ec" />
-                <XAxis dataKey="branch" tick={{ fontSize: 12, fill: "#646975" }} />
-                <YAxis tick={{ fontSize: 12, fill: "#646975" }} />
-                <Tooltip />
-                <Bar
-                  dataKey="verifiedSkillCoveragePct"
-                  name="Verified Coverage %"
-                  fill="#141416"
-                  radius={[8, 8, 0, 0]}
-                />
-                <Bar
-                  dataKey="totalStudents"
-                  name="Total Students"
-                  fill="#2155e6"
-                  radius={[8, 8, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        {/* Season Placement Targets & Recruiter CRM */}
+        {/* Row 3: Department Placement Targets & Private Recruiter CRM */}
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Target className="h-4 w-4 text-[var(--accent-primary)]" />
-                Department Placement Season Targets (2026–27)
+                <span>Department placement targets (2026-27)</span>
               </CardTitle>
               <CardDescription>
-                Track & adjust branch-wise placement OKRs inside {tenant?.name}.
+                Adjust branch placement goals for {tenant?.name}.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               {(ws?.campusTargets ?? []).map((ct) => {
                 const draftTarget = targetEdits[ct.id] ?? ct.targetPlacementPct;
                 const pct = Math.min(
                   100,
-                  Math.round((ct.currentPlacedPct / Math.max(1, ct.targetPlacementPct)) * 100)
+                  Math.round(
+                    (ct.currentPlacedPct / Math.max(1, ct.targetPlacementPct)) * 100
+                  )
                 );
                 return (
                   <div
                     key={ct.id}
-                    className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3 space-y-2"
+                    className="rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/55 p-4 space-y-3"
                   >
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between gap-2 text-sm">
                       <span className="font-semibold">
                         {ct.branch} · {ct.currentPlacedPct}% placed vs {ct.targetPlacementPct}% goal
                       </span>
-                      <Badge variant="observed">Verified Goal: {ct.targetVerifiedPct}%</Badge>
+                      <Badge variant="observed">Verified goal: {ct.targetVerifiedPct}%</Badge>
                     </div>
                     <Progress value={pct} />
-                    <div className="flex items-center gap-2 pt-1">
+                    <div className="flex items-center gap-2">
                       <Input
                         type="number"
                         min={10}
@@ -363,7 +436,7 @@ export default function AdminDashboardPage() {
                         variant="outline"
                         onClick={() => saveBranchTarget(ct.id, ct.targetVerifiedPct)}
                       >
-                        Save Target %
+                        Save target %
                       </Button>
                     </div>
                   </div>
@@ -376,21 +449,21 @@ export default function AdminDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Briefcase className="h-4 w-4 text-[var(--accent-indigo)]" />
-                Private T&P Recruiter CRM & Follow-Up Notes
+                <span>Recruiter CRM and follow-up notes</span>
               </CardTitle>
               <CardDescription>
-                Manage partner company commitments, HR contacts, and next actions.
+                Track partner commitments, HR contacts, and next actions privately.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
                 {(ws?.recruiterCrmNotes ?? []).map((crm) => (
                   <div
                     key={crm.id}
-                    className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-3 text-xs space-y-1.5"
+                    className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/55 p-3.5 text-xs space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold">
+                      <span className="font-semibold text-sm">
                         {crm.companyName} · {crm.contactName}
                       </span>
                       <Select
@@ -398,7 +471,7 @@ export default function AdminDashboardPage() {
                         onChange={(e) =>
                           updateCrmStatus(crm.id, e.target.value as any)
                         }
-                        className="h-7 w-32 text-[11px]"
+                        className="h-7 w-32 text-xs"
                       >
                         <option value="Confirmed">Confirmed</option>
                         <option value="In Talks">In Talks</option>
@@ -406,29 +479,29 @@ export default function AdminDashboardPage() {
                       </Select>
                     </div>
                     <p className="text-[var(--ink-secondary)]">{crm.note}</p>
-                    <p className="text-[11px] text-[var(--accent-primary)]">
-                      Next Action: {crm.nextAction}
+                    <p className="text-xs font-medium text-[var(--accent-primary)]">
+                      Next action: {crm.nextAction}
                     </p>
                   </div>
                 ))}
               </div>
 
-              <form onSubmit={addCrmEntry} className="space-y-2 pt-2 border-t">
-                <div className="grid gap-2 sm:grid-cols-2">
+              <form onSubmit={addCrmEntry} className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)]">
+                <div className="grid gap-2.5 sm:grid-cols-2">
                   <Input
                     value={crmCompany}
                     onChange={(e) => setCrmCompany(e.target.value)}
-                    placeholder="Company Name"
+                    placeholder="Company name"
                     required
                   />
                   <Input
                     value={crmContact}
                     onChange={(e) => setCrmContact(e.target.value)}
-                    placeholder="HR / Hiring Contact"
+                    placeholder="HR or hiring contact"
                     required
                   />
                 </div>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2.5 sm:grid-cols-2">
                   <Select
                     value={crmStatus}
                     onChange={(e) => setCrmStatus(e.target.value as any)}
@@ -440,7 +513,7 @@ export default function AdminDashboardPage() {
                   <Input
                     value={crmNextAction}
                     onChange={(e) => setCrmNextAction(e.target.value)}
-                    placeholder="Next Action"
+                    placeholder="Next action"
                     required
                   />
                 </div>
@@ -448,33 +521,33 @@ export default function AdminDashboardPage() {
                   value={crmNote}
                   onChange={(e) => setCrmNote(e.target.value)}
                   placeholder="Private T&P follow-up note..."
-                  className="min-h-[60px]"
+                  className="min-h-[64px]"
                   required
                 />
                 <Button type="submit" size="sm" className="w-full">
-                  Log Recruiter CRM Note
+                  Log recruiter CRM note
                 </Button>
               </form>
             </CardContent>
           </Card>
         </div>
 
-        {/* TanStack Cohort Grid */}
+        {/* Row 4: Tenant-Isolated Student Cohort Directory */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-3">
             <div>
-              <CardTitle>Tenant-Isolated Student Cohort Ledger</CardTitle>
+              <CardTitle>Student cohort directory</CardTitle>
               <CardDescription>
                 Click any student name to inspect their zero-login Public Skill Passport.
               </CardDescription>
             </div>
             <div className="relative w-64">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-[var(--ink-muted)]" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--ink-muted)]" />
               <Input
                 value={globalFilter}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 placeholder="Filter by name, branch, role..."
-                className="pl-8"
+                className="pl-9 rounded-full"
               />
             </div>
           </CardHeader>

@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { BRAND } from "@/config/brand";
 import { DEMO_PERSONAS } from "@/lib/data/seed-data";
+import { useAppWorkspace } from "@/components/providers/app-provider";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { refresh, switchPersona } = useAppWorkspace();
   const [email, setEmail] = useState("aarav-sharma@apextech.edu");
   const [password, setPassword] = useState("OrbitBridge2026!");
   const [loading, setLoading] = useState(false);
@@ -32,6 +34,7 @@ export default function LoginPage() {
         setError(data.error ?? "Login failed");
         return;
       }
+      await refresh();
       router.push(data.landingHref ?? "/student");
       router.refresh();
     } catch {
@@ -43,13 +46,11 @@ export default function LoginPage() {
 
   async function handlePersonaSwitch(personaId: string, href: string) {
     setLoading(true);
-    await fetch("/api/auth/persona", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ personaId }),
-    });
-    router.push(href);
-    router.refresh();
+    try {
+      await switchPersona(personaId, href);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useAppWorkspace } from "@/components/providers/app-provider";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { Select } from "@/components/ui/select";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { refresh } = useAppWorkspace();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("OrbitBridge2026!");
@@ -44,6 +46,7 @@ export default function SignupPage() {
         setError(data.error ?? "Signup failed");
         return;
       }
+      await refresh();
       router.push(data.landingHref ?? "/student");
       router.refresh();
     } catch {

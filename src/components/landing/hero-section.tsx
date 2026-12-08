@@ -64,11 +64,11 @@ const DECK_ITEMS: DeckCardItem[] = [
 ];
 
 const NAV_LINKS = [
-  { label: "Ecosystem", href: "#ecosystem" },
-  { label: "Platform", href: "#platform" },
-  { label: "Live Loop", href: "#loop" },
+  { label: "Who it's for", href: "#ecosystem" },
+  { label: "Workspaces", href: "#platform" },
+  { label: "How it works", href: "#loop" },
   { label: "Trust", href: "#trust" },
-  { label: "Demo Dock", href: "#demo-dock" },
+  { label: "Live Demo", href: "#demo-dock" },
 ];
 
 export function HeroSection({
@@ -132,10 +132,9 @@ export function HeroSection({
       }}
       className="relative overflow-hidden bg-white text-[var(--ink-primary)] border-b border-[var(--border-subtle)]"
     >
-      {/* Orbital Dashed Background */}
       <OrbitalGridBg />
 
-      {/* Top Navigation Bar: borderless at y=0, crisp glass surface on scroll */}
+      {/* Borderless Top Bar transitioning to frosted glass on scroll */}
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200 ${
           scrolled
@@ -143,7 +142,7 @@ export function HeroSection({
             : "bg-transparent border-b border-transparent"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 h-[72px]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 h-[74px]">
           <Link href="/" className="shrink-0" aria-label="OrbitBridge Home">
             <BrandMark size="lg" />
           </Link>
@@ -156,7 +155,7 @@ export function HeroSection({
               <a
                 key={item.href}
                 href={item.href}
-                className="whitespace-nowrap rounded-xl bg-[#f2f3f5] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] transition-[background-color,color] duration-150 hover:bg-[#e5e7eb]"
+                className="whitespace-nowrap rounded-xl bg-[#f3f4f7] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] transition-[background-color,color] duration-150 hover:bg-[#e5e8ef]"
               >
                 {item.label}
               </a>
@@ -168,7 +167,7 @@ export function HeroSection({
               type="button"
               onClick={onOpenSearch}
               aria-label="Open global command palette"
-              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#f2f3f5] px-3.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[#e5e7eb] hover:text-[var(--ink-primary)] cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#f3f4f7] px-3.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:bg-[#e5e8ef] hover:text-[var(--ink-primary)] cursor-pointer"
             >
               <Search className="h-3.5 w-3.5" />
               <span>Ctrl+K</span>
@@ -184,65 +183,63 @@ export function HeroSection({
         </div>
       </header>
 
-      {/* Main Hero Canvas — renders visibly at rest on frame 0 */}
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-22 sm:pt-24 flex flex-col items-center">
-        {/* Stacked Tight Supporting Line */}
-        <p className="text-left text-base sm:text-xl font-semibold leading-[1.18] tracking-[-0.025em] text-[var(--ink-primary)] mb-4 sm:mb-2 sm:-translate-x-24 max-w-[14.5rem]">
-          Your smart ecosystem for campus &amp; industry
+      {/* Main Hero Canvas */}
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-24 sm:pt-28 flex flex-col items-center">
+        {/* Concise Supporting Intro */}
+        <p className="text-center sm:text-left text-base sm:text-xl font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] mb-5 sm:mb-4 sm:-translate-x-16 max-w-[16rem]">
+          Your smart ecosystem for campus and industry
         </p>
 
-        {/* Monumental Display Typography + Companion & Tilted Pill Positioned in Open Negative Space */}
-        <div className="relative w-full max-w-[1060px] flex flex-col items-center justify-center py-1 sm:py-2 select-none">
-          {/* Floating Micro-Accent: Top Right Heart */}
-          <div className="pointer-events-none hidden md:block absolute -top-12 right-[6%] z-10">
+        {/* Balanced Display Lockup with Floating Sculpted 3D Head */}
+        <div className="relative w-full max-w-[1020px] flex flex-col items-center justify-center select-none">
+          <div className="pointer-events-none hidden md:block absolute -top-10 right-[5%] z-10">
             <HeartAccent className="h-12 w-12 drop-shadow-sm" />
           </div>
 
-          {/* Floating Micro-Accent: Bottom Left Sprout */}
-          <div className="pointer-events-none hidden md:block absolute -bottom-6 left-[3%] z-10">
+          <div className="pointer-events-none hidden md:block absolute -bottom-4 left-[3%] z-10">
             <SproutAccent className="h-14 w-14 drop-shadow-sm" />
           </div>
 
-          {/* Row 1: TURN + Companion + Tilted Black Pill CTA (zero collision with line 2!) */}
-          <div className="relative z-20 w-full flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-start gap-3 sm:gap-5 sm:pl-[2%]">
+          {/* Row 1: TURN + Floating 3D Companion Head + Tilted Try Out Pill */}
+          <div className="relative z-20 w-full flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-center gap-3 sm:gap-5">
             <h1 className="sr-only">TURN SKILLS ON!</h1>
             <span
               aria-hidden="true"
-              className="font-display font-bold uppercase tracking-[-0.055em] leading-[0.86] text-[var(--ink-primary)] text-[clamp(3.4rem,10.6vw,8.6rem)]"
+              className="font-display font-bold uppercase tracking-[-0.055em] leading-[0.86] text-[var(--ink-primary)] text-[clamp(3.3rem,10.2vw,8.4rem)]"
             >
               TURN
             </span>
 
-            {/* 3D Clay Companion tucked cleanly in the open gap beside TURN */}
+            {/* Floating Sculpted 3D Head — clean silhouette with zero flat shelf */}
             <motion.div
               style={{ x: companionX, y: companionY }}
-              className="relative z-20 shrink-0 -my-3 sm:-my-6 sm:-ml-2"
+              className="relative z-20 shrink-0"
             >
               <Image
                 src="/images/hero-companion.webp"
                 alt="OrbitBridge 3D student companion"
-                width={200}
-                height={248}
+                width={184}
+                height={182}
                 priority
-                className="w-[88px] sm:w-[144px] md:w-[172px] h-auto drop-shadow-[0_14px_24px_rgba(20,20,22,0.16)]"
+                className="w-[86px] sm:w-[138px] md:w-[164px] h-auto drop-shadow-[0_18px_28px_rgba(20,21,26,0.16)]"
               />
             </motion.div>
 
-            {/* Tilted Black Speech-Bubble Primary CTA */}
+            {/* Tilted Primary Pill CTA */}
             <motion.div
               initial={false}
-              animate={{ rotate: -8 }}
-              whileHover={{ scale: 1.06, rotate: -4 }}
+              animate={{ rotate: -7 }}
+              whileHover={{ scale: 1.06, rotate: -3 }}
               whileTap={{ scale: 0.97 }}
               transition={{ type: "spring", stiffness: 320, damping: 22 }}
-              className="relative z-30 shrink-0 sm:-ml-1 sm:-mt-6"
+              className="relative z-30 shrink-0 sm:-mt-5"
             >
               <button
                 type="button"
                 onClick={() =>
-                  onLaunchFeature("/student/roadmaps", "persona-student-cs")
+                  onLaunchFeature("/student", "persona-student-cs")
                 }
-                className="inline-flex items-center gap-2 rounded-full bg-[#141416] px-5 py-3 sm:px-7 sm:py-4 text-sm sm:text-base font-semibold text-white shadow-[0_14px_30px_-8px_rgba(20,20,22,0.35)] transition-colors duration-150 hover:bg-[#24252a] cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#14151a] px-6 py-3.5 sm:px-7 sm:py-4 text-sm sm:text-base font-semibold text-white shadow-[0_14px_30px_-8px_rgba(20,21,26,0.36)] transition-colors duration-150 hover:bg-[#262830] cursor-pointer"
               >
                 <span>Try out</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -250,11 +247,11 @@ export function HeroSection({
             </motion.div>
           </div>
 
-          {/* Row 2: SKILLS ON! (100% legible on every screen width!) */}
-          <div className="relative z-10 w-full text-center sm:text-right sm:pr-[2%] mt-2 sm:-mt-3">
+          {/* Row 2: SKILLS ON! cleanly centered-right with generous breathing room */}
+          <div className="relative z-10 w-full text-center mt-3 sm:mt-1">
             <span
               aria-hidden="true"
-              className="font-display font-bold uppercase tracking-[-0.055em] leading-[0.88] text-[var(--ink-primary)] text-[clamp(3.15rem,10.6vw,8.6rem)]"
+              className="font-display font-bold uppercase tracking-[-0.055em] leading-[0.88] text-[var(--ink-primary)] text-[clamp(3.1rem,10.2vw,8.4rem)]"
             >
               SKILLS ON!
             </span>
@@ -262,7 +259,7 @@ export function HeroSection({
         </div>
 
         {/* Lower Hero Stage: Interactive Fanned 3-Card Suite Carousel */}
-        <div className="relative mt-6 sm:mt-8 w-full max-w-4xl flex items-end justify-center pt-2">
+        <div className="relative mt-8 sm:mt-10 w-full max-w-4xl flex items-end justify-center pt-2">
           <button
             type="button"
             onClick={() => rotateDeck(-1)}
@@ -282,7 +279,6 @@ export function HeroSection({
           </button>
 
           <div className="relative flex items-end justify-center w-full max-w-[660px] h-[244px] sm:h-[268px]">
-            {/* Left Tilted Card */}
             <motion.button
               key={`left-${leftCard.key}`}
               type="button"
@@ -292,14 +288,13 @@ export function HeroSection({
               whileHover={{ y: 10, rotate: -10 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
               aria-label={`Select ${leftCard.title} suite`}
-              className={`hidden sm:flex absolute left-8 md:left-14 bottom-[-24px] z-10 h-[230px] w-[176px] flex-col items-center justify-center rounded-[26px] ${leftCard.bgClass} text-[var(--ink-primary)] shadow-[0_14px_30px_-10px_rgba(20,20,22,0.16)] cursor-pointer`}
+              className={`hidden sm:flex absolute left-8 md:left-14 bottom-[-24px] z-10 h-[230px] w-[176px] flex-col items-center justify-center rounded-[26px] ${leftCard.bgClass} text-[var(--ink-primary)] shadow-[0_14px_30px_-10px_rgba(20,21,26,0.16)] cursor-pointer`}
             >
               <span className="font-display text-3xl font-bold tracking-[-0.03em] [writing-mode:vertical-rl]">
                 {leftCard.shortLabel}
               </span>
             </motion.button>
 
-            {/* Center Upright Featured Card */}
             <motion.button
               key={`center-${centerCard.key}`}
               type="button"
@@ -310,11 +305,11 @@ export function HeroSection({
               animate={{ y: 0, scale: 1 }}
               whileHover={{ y: -8 }}
               transition={{ type: "spring", stiffness: 280, damping: 24 }}
-              className={`relative z-20 flex h-[244px] sm:h-[264px] w-[264px] sm:w-[276px] flex-col items-center justify-between rounded-t-[28px] rounded-b-none px-6 pt-5 pb-6 text-center ${centerCard.bgClass} text-[var(--ink-primary)] shadow-[0_22px_48px_-14px_rgba(20,20,22,0.22)] cursor-pointer`}
+              className={`relative z-20 flex h-[244px] sm:h-[264px] w-[264px] sm:w-[276px] flex-col items-center justify-between rounded-t-[28px] rounded-b-none px-6 pt-5 pb-6 text-center ${centerCard.bgClass} text-[var(--ink-primary)] shadow-[0_22px_48px_-14px_rgba(20,21,26,0.22)] cursor-pointer`}
             >
               <DeckEmblem
                 variant={centerCard.key}
-                className="h-[82px] w-[104px] drop-shadow-[0_10px_14px_rgba(20,20,22,0.14)]"
+                className="h-[82px] w-[104px] drop-shadow-[0_10px_14px_rgba(20,21,26,0.14)]"
               />
               <div className="space-y-1.5">
                 <h2 className="font-display text-3xl sm:text-[2.1rem] font-bold tracking-[-0.035em] leading-none">
@@ -329,7 +324,6 @@ export function HeroSection({
               </span>
             </motion.button>
 
-            {/* Right Tilted Card */}
             <motion.button
               key={`right-${rightCard.key}`}
               type="button"
@@ -339,7 +333,7 @@ export function HeroSection({
               whileHover={{ y: 10, rotate: 10 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
               aria-label={`Select ${rightCard.title} suite`}
-              className={`hidden sm:flex absolute right-8 md:right-14 bottom-[-24px] z-10 h-[230px] w-[176px] flex-col items-center justify-center rounded-[26px] ${rightCard.bgClass} text-[var(--ink-primary)] shadow-[0_14px_30px_-10px_rgba(20,20,22,0.16)] cursor-pointer`}
+              className={`hidden sm:flex absolute right-8 md:right-14 bottom-[-24px] z-10 h-[230px] w-[176px] flex-col items-center justify-center rounded-[26px] ${rightCard.bgClass} text-[var(--ink-primary)] shadow-[0_14px_30px_-10px_rgba(20,21,26,0.16)] cursor-pointer`}
             >
               <span className="font-display text-3xl font-bold tracking-[-0.03em] [writing-mode:vertical-rl]">
                 {rightCard.shortLabel}

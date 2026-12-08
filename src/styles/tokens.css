@@ -1,46 +1,50 @@
 :root {
-  /* Gallery Light Surfaces */
-  --bg-canvas: #fafafa;
+  /* Zentra-Inspired Gallery Surfaces */
+  --bg-canvas: #f4f5f7;
   --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-subtle: #f3f4f6;
-  --bg-muted: #e9ebef;
+  --bg-subtle: #eff1f5;
+  --bg-muted: #e5e8ef;
 
-  /* Architectural Graphite Sidebar */
-  --bg-sidebar: #111318;
-  --bg-sidebar-hover: #1b1e26;
-  --bg-sidebar-active: #252935;
+  /* High-Contrast Active Pill & Dark Surface */
+  --bg-sidebar: #16171c;
+  --bg-sidebar-hover: #22242c;
+  --bg-sidebar-active: #2c2f3a;
 
   /* Hairline Borders */
-  --border-subtle: #e6e7ec;
-  --border-strong: #d1d4dc;
+  --border-subtle: #e7e9ef;
+  --border-strong: #d3d7e0;
   --border-sidebar: rgba(255, 255, 255, 0.08);
 
-  /* High-Contrast Graphite Ink (WCAG AA+) */
-  --ink-primary: #141416;
-  --ink-secondary: #3b3e47;
-  --ink-muted: #646975;
+  /* Crisp Graphite Ink (WCAG AA+) */
+  --ink-primary: #14151a;
+  --ink-secondary: #434752;
+  --ink-muted: #6e7381;
   --ink-inverse: #fafafa;
   --ink-sidebar: #d4d7e0;
   --ink-sidebar-muted: #8e94a4;
 
   /* Brand & Deliberate Chromatic Accents */
-  --accent-primary: #2155e6;
-  --accent-primary-hover: #1945c2;
-  --accent-soft: #eef3ff;
-  --accent-secondary: #0c7a6d;
-  --accent-secondary-soft: #edfbf8;
-  --accent-indigo: #4640de;
-  --accent-indigo-soft: #f0efff;
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-soft: #eef4ff;
+  --accent-secondary: #0f766e;
+  --accent-secondary-soft: #ecfdf5;
+  --accent-indigo: #4f46e5;
+  --accent-indigo-soft: #eef2ff;
   --accent-ocean: #04374b;
 
-  /* Hero Interactive Deck Palette */
+  /* Hero & Bento Data Palette */
   --deck-pink: #ffa3e0;
   --deck-yellow: #ffe81a;
   --deck-blue: #4d8dff;
   --deck-mint: #79eca8;
+  --chart-blue: #2563eb;
+  --chart-green: #16a34a;
+  --chart-pink: #ec4899;
+  --chart-amber: #f59e0b;
 
-  /* Semantic Status (Genuine State Only) */
+  /* Semantic Status */
   --status-verified: #047857;
   --status-verified-bg: #ecfdf5;
   --status-verified-border: #a7f3d0;
@@ -61,11 +65,11 @@
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
   --radius-xl: 1.5rem;
-  --shadow-xs: 0 1px 2px rgba(20, 20, 22, 0.04);
-  --shadow-sm: 0 4px 14px -4px rgba(20, 20, 22, 0.06), 0 1px 3px rgba(20, 20, 22, 0.04);
-  --shadow-md: 0 16px 36px -12px rgba(20, 20, 22, 0.12), 0 4px 12px -4px rgba(20, 20, 22, 0.05);
+  --shadow-xs: 0 1px 2px rgba(20, 21, 26, 0.03);
+  --shadow-sm: 0 6px 20px -6px rgba(20, 21, 26, 0.06), 0 1px 3px rgba(20, 21, 26, 0.03);
+  --shadow-md: 0 18px 40px -14px rgba(20, 21, 26, 0.12), 0 4px 12px -4px rgba(20, 21, 26, 0.04);
 }
