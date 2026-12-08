@@ -67,3 +67,40 @@ INSERT INTO inventory_assets (id, tenant_id, sku, name, category, supplier, curr
   ('inv-2', 'tenant-nexus', 'NX-NVME-4TB-ENT', 'Enterprise Gen5 NVMe Telemetry Drives', 'Cloud Compute', 'Kinetix Storage', 68, 30, 1.50, 4, 4, 18500, 'healthy'),
   ('inv-4', 'tenant-aeroforge', 'AF-TI6AL4V-BILLET', 'Aerospace Ti-6Al-4V CNC Billets', 'Robotics Hardware', 'Deccan Alloys', 9, 18, 1.40, 9, 5, 32000, 'critical')
 ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO student_roadmap_progress (student_id, tenant_id, active_track_id, streak_days, node_statuses, node_notes) VALUES
+  ('stu-aarav', 'tenant-apex', 'backend', 6, '{"be-http":"completed","be-docker":"in_progress"}'::jsonb, '{"be-http":"Reviewed RFC 9110 idempotent PUT/DELETE & webhook retry keys."}'::jsonb),
+  ('stu-meera', 'tenant-apex', 'mechanical-cad', 9, '{"mc-ros":"in_progress"}'::jsonb, '{"mc-cad":"Achieved 26.4% mass reduction on UAV alloy bracket FEA."}'::jsonb)
+ON CONFLICT (student_id) DO NOTHING;
+
+INSERT INTO industry_targets (id, industry_tenant_id, title, category, current_value, target_value, unit, quarter) VALUES
+  ('itgt-1', 'tenant-nexus', 'Backend & Cloud Engineers Hired (Q4)', 'Hiring', 6, 10, 'hires', 'Q4 2026'),
+  ('itgt-2', 'tenant-nexus', 'Average Time-to-Shortlist', 'Operations', 4.1, 5.0, 'days', 'Q4 2026'),
+  ('itgt-3', 'tenant-nexus', 'Micro-Bounty to Offer Conversion', 'Bounties', 38, 30, '%', 'Q4 2026'),
+  ('itgt-4', 'tenant-aeroforge', 'CAD & Mechatronics Engineers Shortlisted', 'Hiring', 4, 6, 'hires', 'Q4 2026')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO hiring_tactics (id, industry_tenant_id, role_title, sourcing_tactic, must_verify_signals, interview_stages, red_flags, green_flags, offer_positioning) VALUES
+  ('tac-1', 'tenant-nexus', 'Associate Cloud & Full-Stack Engineer', 'Prioritize Code-Defended TypeScript/PostgreSQL candidates + Webhook Retry Micro-Bounty top finishers.', '["AI Code Defense >= 80%","Verified PostgreSQL & Query Tuning"]'::jsonb, '["15m Proof Walkthrough","45m Live Debugging & Schema Tuning"]'::jsonb, '["Boilerplate repos without commit coherence"]'::jsonb, '["Quantified p95/p99 query latency improvements"]'::jsonb, '14.5 LPA + direct ownership of multi-tenant billing telemetry'),
+  ('tac-2', 'tenant-aeroforge', 'Mechatronics & CAD Systems Engineer', 'Source directly from Mechanical/ECE CAD portfolio proofs and UAV Topology Optimization Micro-Bounties.', '["Verified SolidWorks & FEA CAD Design","Factor of Safety >= 2.0"]'::jsonb, '["20m CAD Mesh & Tolerance Defense","40m Actuator & BOM Selection"]'::jsonb, '["Unconverged FEA meshes"]'::jsonb, '["Weight reduction > 20% with DFM notes"]'::jsonb, '12.0 LPA + full robotics bay R&D rotation')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO hirer_notes (id, industry_tenant_id, author_id, student_id, tag, ratings, note) VALUES
+  ('hn-1', 'tenant-nexus', 'ind-rohan', 'stu-aarav', 'Strong Hire', '{"problemSolving":5,"codeOwnership":5,"domainFit":4,"communication":4}'::jsonb, 'Scored 91% in Code Defense on TypeScript tenant guard and submitted clean token-bucket retry bounty.'),
+  ('hn-2', 'tenant-nexus', 'ind-rohan', 'stu-priya', 'Fast-Track Offer', '{"problemSolving":5,"codeOwnership":5,"domainFit":5,"communication":5}'::jsonb, 'Verified AppSec + Postgres RLS + Docker proofs. Strongest security architecture fit in Apex cohort.'),
+  ('hn-3', 'tenant-aeroforge', 'ind-ananya', 'stu-meera', 'Fast-Track Offer', '{"problemSolving":5,"codeOwnership":5,"domainFit":5,"communication":5}'::jsonb, 'AeroForge UAV bracket bounty winner (26.4% mass cut, 2.3x FoS). Ready for immediate offer.')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO campus_targets (id, tenant_id, branch, target_placement_pct, current_placed_pct, target_verified_pct, season) VALUES
+  ('ctgt-1', 'tenant-apex', 'CSE', 92, 78, 95, '2026-27'),
+  ('ctgt-2', 'tenant-apex', 'ECE', 85, 68, 88, '2026-27'),
+  ('ctgt-3', 'tenant-apex', 'Mechanical', 80, 64, 85, '2026-27'),
+  ('ctgt-4', 'tenant-apex', 'Biotech', 75, 60, 80, '2026-27'),
+  ('ctgt-5', 'tenant-horizon', 'CSE', 88, 72, 90, '2026-27')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO recruiter_crm_notes (id, tenant_id, company_name, contact_name, status, last_outreach_date, next_action, note) VALUES
+  ('crm-1', 'tenant-apex', 'Nexus Cloud Systems', 'Rohan Mehta (VP Eng)', 'Confirmed', '2026-12-04', 'Confirm Ramanujan Auditorium AV setup by Dec 14', 'Fast-tracking Code-Defended & Webhook Micro-Bounty finalists; 14.5 LPA package.'),
+  ('crm-2', 'tenant-apex', 'AeroForge Manufacturing', 'Ananya Iyer (Head of Ops)', 'Confirmed', '2026-12-05', 'Send Mechanical & ECE CAD portfolio shortlist', 'Very impressed by Meera Nair FEA bounty submission.'),
+  ('crm-3', 'tenant-apex', 'FinGrid Analytics', 'Siddharth Kulkarni (Talent Lead)', 'Follow-up Due', '2026-12-01', 'Share Four-Fifths v1.2 rule simulation & SQL cohort', 'Requested 15+ PostgreSQL-verified candidates ahead of Dec 20 drive.')
+ON CONFLICT (id) DO NOTHING;

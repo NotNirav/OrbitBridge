@@ -2,8 +2,12 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import type { CodeDefenseQuestion, HelpdeskTicket } from "@/lib/engines/types";
 
+function getGeminiApiKey(): string {
+  return (process.env.GEMINI_API_KEY ?? "").trim();
+}
+
 function isGeminiConfigured(): boolean {
-  const key = process.env.GEMINI_API_KEY ?? "";
+  const key = getGeminiApiKey();
   return Boolean(key) && !key.includes("placeholder");
 }
 
@@ -13,9 +17,9 @@ async function generateGeminiJson<T>(
 ): Promise<T | null> {
   if (!isGeminiConfigured()) return null;
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+    const ai = new GoogleGenAI({ apiKey: getGeminiApiKey() });
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: prompt,
       config: {
         responseMimeType: "application/json",

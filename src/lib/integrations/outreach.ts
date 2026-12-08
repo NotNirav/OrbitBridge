@@ -8,7 +8,7 @@ export async function dispatchRecruiterOutreach(input: {
   subject: string;
   body: string;
 }): Promise<OutreachCampaign> {
-  const resendKey = process.env.RESEND_API_KEY ?? "";
+  const resendKey = (process.env.RESEND_API_KEY ?? "").trim();
   let deliveryMode: OutreachCampaign["deliveryMode"] = "simulated_tracker";
 
   if (resendKey && !resendKey.includes("placeholder")) {

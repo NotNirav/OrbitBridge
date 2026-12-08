@@ -1,4 +1,5 @@
 import { appendAuditEntry } from "@/lib/engines/audit-chain";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   createInitialSeedState,
   type OrbitBridgeStoreState,
@@ -32,6 +33,36 @@ export function recordAuditEvent(input: {
   const store = getStore();
   const entry = appendAuditEntry(store.auditLog, input);
   store.auditLog.push(entry);
+
+  // Fire-and-forget mirror to live Supabase append-only audit_log when configured
+  try {
+    const admin = createSupabaseAdminClient();
+    if (admin) {
+      void admin
+        .from("audit_log")
+        .upsert(
+          {
+            id: entry.id,
+            seq: entry.seq,
+            tenant_id: entry.tenantId,
+            actor_id: entry.actorId,
+            actor_role: entry.actorRole,
+            action: entry.action,
+            entity_type: entry.entityType,
+            entity_id: entry.entityId,
+            payload: entry.payload,
+            prev_hash: entry.prevHash,
+            entry_hash: entry.entryHash,
+            created_at: entry.createdAt,
+          },
+          { onConflict: "id" }
+        )
+        .then(undefined, () => undefined);
+    }
+  } catch {
+    // Non-blocking audit mirror; local SHA-256 chain remains authoritative
+  }
+
   return entry;
 }
 

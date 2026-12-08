@@ -1,5 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import { isServiceRoleConfigured } from "./config";
+import {
+  getSupabaseServiceRoleKey,
+  getSupabaseUrl,
+  isServiceRoleConfigured,
+} from "./config";
 
 /**
  * Service-role client strictly for explicit administrative / seed / demo setup routes.
@@ -9,10 +13,7 @@ export function createSupabaseAdminClient() {
   if (!isServiceRoleConfigured()) {
     return null;
   }
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    {
+  return createClient(getSupabaseUrl(), getSupabaseServiceRoleKey(), {
       auth: {
         autoRefreshToken: false,
         persistSession: false,

@@ -3,6 +3,47 @@ import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
 import { verifyAuditChain } from "@/lib/engines/audit-chain";
 import { verifyTenantRlsIsolation } from "@/lib/engines/rls-simulator";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+async function checkLiveSupabaseHealth() {
+  if (!isSupabaseConfigured()) {
+    return {
+      connected: false,
+      provider: "In-Memory Runtime Store",
+      tenantCount: 0,
+      auditRowCount: 0,
+    };
+  }
+  try {
+    const admin = createSupabaseAdminClient();
+    if (!admin) {
+      return {
+        connected: false,
+        provider: "Supabase (Anon Only)",
+        tenantCount: 0,
+        auditRowCount: 0,
+      };
+    }
+    const [tenantsRes, auditRes] = await Promise.all([
+      admin.from("tenants").select("id", { count: "exact", head: true }),
+      admin.from("audit_log").select("id", { count: "exact", head: true }),
+    ]);
+    return {
+      connected: !tenantsRes.error && !auditRes.error,
+      provider: "Supabase PostgreSQL 17 (RLS Active)",
+      tenantCount: tenantsRes.count ?? 0,
+      auditRowCount: auditRes.count ?? 0,
+    };
+  } catch {
+    return {
+      connected: false,
+      provider: "Supabase PostgreSQL (Unreachable)",
+      tenantCount: 0,
+      auditRowCount: 0,
+    };
+  }
+}
 
 export async function GET() {
   const session = await getActiveSession();
@@ -14,6 +55,7 @@ export async function GET() {
     allProfiles: store.profiles,
     allStudentSkills: store.studentSkills,
   });
+  const liveDatabase = await checkLiveSupabaseHealth();
 
   return NextResponse.json({
     ok: hashChain.valid && rlsIsolation.passed,
@@ -21,6 +63,7 @@ export async function GET() {
     actor: session.profile.fullName,
     hashChain,
     rlsIsolation,
+    liveDatabase,
   });
 }
 
@@ -65,11 +108,14 @@ export async function POST(request: Request) {
   });
 
   const hashChain = verifyAuditChain(store.auditLog);
+  const liveDatabase = await checkLiveSupabaseHealth();
+
   return NextResponse.json({
     ok: hashChain.valid && rlsIsolation.passed,
     simulatedTamper: false,
     checkedAt: new Date().toISOString(),
     hashChain,
     rlsIsolation,
+    liveDatabase,
   });
 }

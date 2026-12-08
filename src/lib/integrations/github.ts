@@ -46,8 +46,9 @@ export async function ingestGitHubProfile(
     Accept: "application/vnd.github+json",
     "User-Agent": "OrbitBridge-Ecosystem-Verifier",
   };
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const githubToken = (process.env.GITHUB_TOKEN ?? "").trim();
+  if (githubToken) {
+    headers.Authorization = `Bearer ${githubToken}`;
   }
 
   try {

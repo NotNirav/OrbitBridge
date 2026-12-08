@@ -133,6 +133,21 @@ export default function AdminGovernancePage() {
                   Leaked Rows: {auditReport.rlsIsolation.crossTenantLeakCount}
                 </p>
               </div>
+              {auditReport.liveDatabase && (
+                <div className="md:col-span-2 rounded bg-white/80 p-3 flex flex-wrap items-center justify-between gap-2 border">
+                  <div>
+                    <p className="font-semibold">
+                      Live Database Status: {auditReport.liveDatabase.provider}
+                    </p>
+                    <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                      Tenants in Supabase: {auditReport.liveDatabase.tenantCount} · Mirrored Audit Rows: {auditReport.liveDatabase.auditRowCount}
+                    </p>
+                  </div>
+                  <Badge variant={auditReport.liveDatabase.connected ? "verified" : "warning"}>
+                    {auditReport.liveDatabase.connected ? "Supabase Connected" : "Local Fallback"}
+                  </Badge>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
