@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const CompleteMockSchema = z.object({
   targetRole: z.string().min(2),
@@ -12,8 +13,9 @@ const CompleteMockSchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = CompleteMockSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = CompleteMockSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid scores" }, { status: 400 });
   }

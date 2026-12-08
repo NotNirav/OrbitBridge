@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore } from "@/lib/data/store";
 import { runWhatIfFairnessSimulation } from "@/lib/engines/fairness-simulator";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const SimSchema = z.object({
   minCgpa: z.number().min(0).max(10),
@@ -14,8 +15,9 @@ const SimSchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = SimSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = SimSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid simulation parameters" }, { status: 400 });
   }

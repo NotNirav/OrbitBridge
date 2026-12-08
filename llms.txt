@@ -1,20 +1,21 @@
 # OrbitBridge
 
-> Unified Smart Campus & Industry Operations Ecosystem: a multi-tenant Next.js 15 + Supabase PostgreSQL platform combining daily campus utilities, evidence-gated skill verification (CS & non-CS), Four-Fifths (0.80) fairness simulation, visual industrial workflow automation, closed-loop campus micro-bounties, and SHA-256 tamper-evident governance.
+> Smart Campus Intelligence & Industry-Connected Placement Ecosystem: a multi-tenant Next.js 15 + Supabase PostgreSQL platform unifying daily campus utilities, evidence-gated skill verification (CS & non-CS), Four-Fifths (0.80) fairness simulation, an integrated industry-partner portal with closed-loop campus micro-bounties, and SHA-256 tamper-evident governance.
 
 ## Key Facts
 
-- **Vertical**: Campus & Industries (Unified Ecosystem) — `[TODO: INSERT SINGLE VERTICAL ("Campus" OR "Industries") IF REQUIRED]`
-- **Problem**: Campuses and industries operate in disconnected silos—resumes lack verifiable proof (especially for non-CS disciplines), opaque placement cutoffs risk demographic bias, campus logistics collide, and industrial ops anomalies sit isolated from R&D talent.
-- **Solution**: Four connected suites (`/student`, `/admin`, `/industry`, `/passport/[handle]`) powered by 11 pure TypeScript domain engines, 40 Zod-validated API routes, PostgreSQL Row-Level Security across 37 tables, human-in-the-loop AI agents, and an append-only SHA-256 audit chain.
-- **Tech Stack**: Next.js 15.3 (App Router), React 19, TypeScript 5.8 (`strict`), Tailwind CSS v4, Supabase PostgreSQL + RLS, `@google/genai` (`gemini-3.5-flash-lite` + deterministic fallback), `@xyflow/react`, `@monaco-editor/react`, `recharts`, `@tanstack/react-table`, `xlsx`, `qrcode.react`, `zod`, Vitest (11 suites / 22 passing tests).
-- **Live Application Link**: `[TODO: INSERT LIVE VERCEL / DEPLOYED APPLICATION URL]`
-- **Public Sample Passports**: `[TODO: INSERT LIVE URL]/passport/aarav-sharma`, `[TODO: INSERT LIVE URL]/passport/meera-nair`
-- **Repository**: https://github.com/NotNirav/OrbitBridge (single branch: `main`)
+- **Chosen Vertical**: **Campus** (Smart Campus OS & Placement Intelligence, with an integrated Industry-Partner Portal for campus micro-bounties and verified talent exchange)
+- **Problem**: Campuses operate in disconnected silos—student resumes lack verifiable proof (especially for non-CS disciplines), opaque placement cutoffs risk demographic bias, campus logistics collide across spreadsheets, and industry R&D/hiring collaborations lack explainable evidence.
+- **Solution**: Four connected suites (`/student`, `/admin`, `/industry`, `/passport/[handle]`) powered by 11 pure TypeScript domain engines, 40 Zod-validated API routes with malformed-JSON protection, PostgreSQL Row-Level Security across 37 tables, human-in-the-loop AI agents, and an append-only SHA-256 audit chain.
+- **Tech Stack**: Next.js 15.3 (App Router), React 19, TypeScript 5.8 (`strict`), Tailwind CSS v4, Supabase PostgreSQL + RLS, `@google/genai` (`gemini-3.5-flash-lite` + deterministic fallback), `@xyflow/react`, `@monaco-editor/react`, `recharts`, `@tanstack/react-table`, `xlsx`, `qrcode.react`, `zod`, Vitest (12 suites / 30 passing tests).
+- **Live Application Link**: https://orbitbridge-ten.vercel.app
+- **Demo Video Walkthrough**: https://youtu.be/lPfHONSBOKc
+- **Public Sample Passports**: https://orbitbridge-ten.vercel.app/passport/aarav-sharma , https://orbitbridge-ten.vercel.app/passport/meera-nair
+- **Repository**: https://github.com/NotNirav/OrbitBridge (single branch: `main`, size < 4 MB)
 
 ## Primary Documentation
 
-- [README.md](./README.md): Complete project overview covering problem, audience, solution, approach, stack, user journeys, local deployment, limitations, and live demo access.
+- [README.md](./README.md): Complete project overview covering title, vertical (`Campus`), problem, audience, solution, approach, stack, user journeys, local deployment, limitations, live links, screenshots, sample inputs/outputs, and testing evidence.
 - [ARCHITECTURE.md](./ARCHITECTURE.md): Deep technical map of the 11 domain engines, 37 PostgreSQL tables with RLS, 25 UI routes, 40 API endpoints, security controls, and test coverage.
 - [AGENTS.md](./AGENTS.md): Engineering handbook detailing non-negotiable domain invariants (evidence gating, no AI-code detectors, human oversight gates, Four-Fifths fairness, DPDP 2023, audit chain).
 - [.env.example](./.env.example): Environment variable template for Supabase, Gemini API, GitHub REST API, and Resend (all optional for zero-config local evaluation).
@@ -25,9 +26,9 @@
 - [src/lib/engines/skill-graph.ts](./src/lib/engines/skill-graph.ts): Evidence-gated skill state machine (`claimed -> observed -> evidence_linked -> verified -> expired`), 365-day expiry evaluator, W3C Verifiable Credential v2.0 builder/verifier, and React Flow graph layout.
 - [src/lib/engines/eligibility.ts](./src/lib/engines/eligibility.ts): Declarative versioned eligibility rule evaluator (`cgpa`, `backlogs`, `branch`, `verifiedSkill`) emitting structured reason codes and input snapshots for student appeals.
 - [src/lib/engines/fairness-simulator.ts](./src/lib/engines/fairness-simulator.ts): Digital Twin What-If simulator computing Four-Fifths (`0.80`) adverse-impact ratios across gender, category, and branch plus 2-week bootcamp uplift modeling.
-- [src/lib/engines/matcher.ts](./src/lib/engines/matcher.ts): Explainable talent matcher (`0-100` score) combining verified skills, Code Defense bonuses, CGPA threshold, and Industry Micro-Bounty wins with reason codes and proof URLs.
+- [src/lib/engines/matcher.ts](./src/lib/engines/matcher.ts): Explainable talent matcher (`0-100` score) combining verified skills, Code Defense bonuses, CGPA threshold, and Campus Micro-Bounty wins with reason codes and proof URLs.
 - [src/lib/engines/workflow-engine.ts](./src/lib/engines/workflow-engine.ts): Kahn topological-sort DAG executor for visual Trigger -> Condition -> Action workflows with cycle rejection and human-approval gating.
-- [src/lib/engines/inventory-forecast.ts](./src/lib/engines/inventory-forecast.ts): SKU days-to-stockout forecaster, supplier lead-time anomaly detector (`>= 3d` delay), reorder PO quantity/INR estimator, and micro-bounty recommender.
+- [src/lib/engines/inventory-forecast.ts](./src/lib/engines/inventory-forecast.ts): Partner SKU days-to-stockout forecaster, supplier lead-time anomaly detector (`>= 3d` delay), reorder PO quantity/INR estimator, and campus micro-bounty recommender.
 - [src/lib/engines/scheduler.ts](./src/lib/engines/scheduler.ts): Unified clash-free campus calendar merging placement drives, events, and room bookings with overlap detection and 48-hour slot suggestion.
 - [src/lib/engines/audit-chain.ts](./src/lib/engines/audit-chain.ts): Canonical JSON SHA-256 hash-chain builder and tamper verifier detecting payload edits or broken `prevHash` links.
 - [src/lib/engines/accreditation-export.ts](./src/lib/engines/accreditation-export.ts): NAAC/NIRF institutional readiness aggregator and multi-sheet `.xlsx` (SheetJS) workbook generator.
@@ -40,6 +41,7 @@
 - [src/lib/integrations/github.ts](./src/lib/integrations/github.ts): Live GitHub REST API v3 ingestion mapping repo languages to taxonomy skills, computing commit coherence, and extracting snippets for Code Defense.
 - [src/lib/integrations/code-runner.ts](./src/lib/integrations/code-runner.ts): Isolated in-browser Web Worker JavaScript test executor with a `2500ms` infinite-loop timeout guard.
 - [src/lib/integrations/outreach.ts](./src/lib/integrations/outreach.ts): Recruiter outreach dispatcher supporting live Resend API email delivery and an automatic simulated reply tracker.
+- [src/lib/http/parse-json.ts](./src/lib/http/parse-json.ts): Safe JSON body parser returning structured HTTP `400` errors on malformed or non-object payloads across all mutating API routes.
 - [src/lib/auth/session.ts](./src/lib/auth/session.ts): Hybrid session resolver supporting real Supabase Auth alongside 6 instant 1-click multi-tenant Demo Personas.
 - [src/lib/data/store.ts](./src/lib/data/store.ts): Tenant-scoped workspace read layer, runtime store, and non-blocking Supabase `audit_log` mirror.
 - [src/middleware.ts](./src/middleware.ts): Global security headers (`CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
@@ -50,15 +52,16 @@
 - [supabase/migrations/001_initial_schema.sql](./supabase/migrations/001_initial_schema.sql): Core multi-tenant PostgreSQL schema, `current_user_tenant_ids()` RLS policies, and `trg_audit_log_no_update` append-only trigger.
 - [supabase/migrations/002_playbooks_roadmaps.sql](./supabase/migrations/002_playbooks_roadmaps.sql): Tenant-isolated tables and RLS policies for Career Roadmaps, Industry Playbooks, Private Hirer Notes, and Campus CRM.
 - [supabase/migrations/003_schema_grants.sql](./supabase/migrations/003_schema_grants.sql): Supabase PostgREST schema and table grants preserving strict RLS enforcement.
-- [supabase/seed.sql](./supabase/seed.sql): Multi-tenant seed dataset (2 colleges, 4 industries, 14 ESCO/O*NET/NSQF skills, campus venues, inventory SKUs).
+- [supabase/seed.sql](./supabase/seed.sql): Multi-tenant seed dataset (2 colleges, 4 partner orgs, 14 ESCO/O*NET/NSQF skills, campus venues, inventory SKUs).
 
 ## Application Entry Points (`src/app/`)
 
-- [src/app/page.tsx](./src/app/page.tsx): Landing showcase and 1-Click Demo Persona Switcher across Student, Campus Admin, and Industry Ops roles.
+- [src/app/page.tsx](./src/app/page.tsx): Landing showcase and 1-Click Demo Persona Switcher across Student, Campus Admin, and Industry Partner roles.
 - [src/app/student/page.tsx](./src/app/student/page.tsx): Student & Academic OS entry point (links to 10 sub-modules including Skill DNA, Roadmaps, Code Defense, Mock Drive, Campus, Bounties, Drives, Resume, Privacy).
 - [src/app/admin/page.tsx](./src/app/admin/page.tsx): Campus & T&P Command Center entry point (Dashboard/CRM, What-If Fairness Simulator, Human-in-the-Loop Agent Control Room, Campus Ops, Governance/NAAC).
-- [src/app/industry/page.tsx](./src/app/industry/page.tsx): Industry Operations & Hiring OS entry point (Inventory Analytics, React Flow Workflow Studio, Hiring Playbook, Verified Talent, Micro-Bounties).
+- [src/app/industry/page.tsx](./src/app/industry/page.tsx): Campus Industry-Partner Portal entry point (Bottleneck Telemetry, React Flow Workflow Studio, Hiring Playbook, Verified Talent, Campus Micro-Bounties).
 - [src/app/passport/[handle]/page.tsx](./src/app/passport/[handle]/page.tsx): Public zero-login Verified Skill Passport with QR code, W3C VC v2.0 export, and interactive credential verifier.
+- [src/app/error.tsx](./src/app/error.tsx) & [src/app/not-found.tsx](./src/app/not-found.tsx): Accessible global error and 404 recovery boundaries.
 - [src/app/api/governance/audit-check/route.ts](./src/app/api/governance/audit-check/route.ts): Live endpoint verifying SHA-256 audit chain integrity, cross-tenant RLS isolation, tamper simulation, and Supabase health.
 
 ## Automated Tests (`tests/`)
@@ -74,3 +77,4 @@
 - [tests/scheduler.test.ts](./tests/scheduler.test.ts): Tests venue overlap detection and conflict-free slot recommendations.
 - [tests/accreditation-export.test.ts](./tests/accreditation-export.test.ts): Tests NAAC/NIRF aggregation metrics and valid `.xlsx` workbook buffer output.
 - [tests/roadmaps.test.ts](./tests/roadmaps.test.ts): Tests DAG acyclicity across all 5 career roadmap tracks and automatic verified-skill syncing.
+- [tests/input-validation.test.ts](./tests/input-validation.test.ts): Tests malformed JSON HTTP `400` responses, sliding-window rate limiting, zero burn-rate safety, missing student fields, inverted schedule timestamps, and empty audit chains.

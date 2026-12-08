@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
 import { triageHelpdeskTicketDeterministic } from "@/lib/integrations/gemini";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const CreateTicketSchema = z.object({
   title: z.string().min(4),
@@ -16,8 +17,9 @@ const UpdateTicketSchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = CreateTicketSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = CreateTicketSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid ticket payload" }, { status: 400 });
   }
@@ -55,8 +57,9 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = UpdateTicketSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = UpdateTicketSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid ticket update" }, { status: 400 });
   }

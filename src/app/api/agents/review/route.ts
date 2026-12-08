@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const ReviewProposalSchema = z.object({
   proposalId: z.string().min(1),
@@ -11,8 +12,9 @@ const ReviewProposalSchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = ReviewProposalSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = ReviewProposalSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Explicit human review note (min 3 chars) is required." },

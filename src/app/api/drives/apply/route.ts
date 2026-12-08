@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
 import { evaluateEligibility } from "@/lib/engines/eligibility";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const ApplySchema = z.object({
   driveId: z.string().min(1),
@@ -10,8 +11,9 @@ const ApplySchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = ApplySchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = ApplySchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid driveId" }, { status: 400 });
   }

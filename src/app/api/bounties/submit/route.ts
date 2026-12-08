@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const SubmitBountySchema = z.object({
   bountyId: z.string().min(1),
@@ -12,8 +13,9 @@ const SubmitBountySchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = SubmitBountySchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = SubmitBountySchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Invalid bounty submission", details: parsed.error.flatten() },

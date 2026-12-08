@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const PublishRuleSchema = z.object({
   driveId: z.string().min(1),
@@ -12,8 +13,9 @@ const PublishRuleSchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = PublishRuleSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = PublishRuleSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid rule parameters" }, { status: 400 });
   }

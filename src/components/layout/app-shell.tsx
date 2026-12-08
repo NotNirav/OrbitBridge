@@ -111,6 +111,12 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-md"
+      >
+        Skip to main content
+      </a>
       {/* Zentra-Inspired Clean Top Navigation Bar */}
       <header className="no-print sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 lg:px-8 h-[70px]">
@@ -130,6 +136,7 @@ export function AppShell({
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "whitespace-nowrap rounded-[12px] px-3.5 py-2 text-sm font-medium transition-[background-color,color] duration-150",
                       active
@@ -173,6 +180,7 @@ export function AppShell({
                           <Link
                             key={item.href}
                             href={item.href}
+                            aria-current={active ? "page" : undefined}
                             onClick={() => setMoreOpen(false)}
                             className={cn(
                               "flex items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-sm font-medium transition-colors duration-150",
@@ -239,6 +247,7 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-150",
                   active
@@ -288,7 +297,7 @@ export function AppShell({
       </div>
 
       {/* Main Workspace Canvas */}
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-5 lg:px-8 py-5 pb-12">
+      <main id="main-content" tabIndex={-1} className="flex-1 mx-auto w-full max-w-[1440px] px-5 lg:px-8 py-5 pb-12 outline-none">
         {children}
       </main>
     </div>

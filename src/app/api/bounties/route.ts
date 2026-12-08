@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const CreateBountySchema = z.object({
   title: z.string().min(4),
@@ -19,8 +20,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = CreateBountySchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = CreateBountySchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Invalid bounty fields", details: parsed.error.flatten() },

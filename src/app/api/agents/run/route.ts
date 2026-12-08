@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
 import type { AgentProposal } from "@/lib/engines/types";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const RunAgentSchema = z.object({
   agentType: z.enum([
@@ -15,8 +16,9 @@ const RunAgentSchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = RunAgentSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = RunAgentSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid agentType" }, { status: 400 });
   }

@@ -74,7 +74,7 @@ All core business logic is isolated from React and Next.js inside `src/lib/engin
 | `roadmaps.ts` | `ROADMAP_CATALOG`, `resolveRoadmapTrack`, `validateRoadmapCatalog` | 5 tracks (`backend`, `full-stack`, `ai-data`, `devops`, `mechanical-cad`); DFS cycle validator; auto-marks nodes `verified` whenever the student's linked `skillId` is `verified`. | `tests/roadmaps.test.ts` (2 tests) |
 | `rls-simulator.ts` | `verifyTenantRlsIsolation` | Audits strict zero cross-tenant leakage between `tenant-apex` and `tenant-horizon` across core tenant-scoped collections. | `tests/rls-isolation.test.ts` (2 tests) |
 
-**Automated Test Status**: `11` test files · `22` passing tests (`npm run test`, runs in `< 1s`).
+**Automated Test Status**: `12` test files · `30` passing tests (`npm run test`, runs in `< 1s`), including dedicated invalid-input, malformed-JSON, and rate-limiter edge-case tests in `tests/input-validation.test.ts`.
 
 ---
 
@@ -138,7 +138,8 @@ The SQL migrations define **37 tables** across 8 functional domains:
 
 ## 6. Security & Compliance Controls
 
-- **Input Validation**: Every `POST`/`PATCH` API Route Handler validates payloads with `zod` and returns structured HTTP `400` responses on schema failures.
+- **Input Validation & Malformed-JSON Protection**: Every `POST`/`PATCH` API Route Handler parses request bodies through `parseJsonBody()` (`src/lib/http/parse-json.ts`) and validates payloads with `zod`, returning structured HTTP `400` responses on malformed JSON or schema failures instead of HTTP `500` errors.
+- **Error & 404 Boundaries**: Global accessible recovery views in `src/app/error.tsx` and `src/app/not-found.tsx`.
 - **HTTP Security Headers (`src/middleware.ts`)**: Enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and a strict `Content-Security-Policy` permitting only self, GitHub API, Supabase, Gemini API, jsDelivr (Monaco), and `worker-src 'self' blob:`.
 - **India DPDP Act 2023 + Rules 2025**: Purpose-specific student consent toggles (`recruiter_talent_discovery`, GitHub access revocation, public passport visibility, data export/erasure workflow) enforced in `/student/privacy` and `src/lib/data/store.ts`, plus `is_minor` flag support.
 - **Mandatory Human Oversight**: Agent proposals created via `POST /api/agents/run` always initialize in `pending_human_review`, and sensitive workflow actions initialize in `awaiting_human_approval`.

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
 import { matchStudentsToRequirements } from "@/lib/engines/matcher";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const TalentActionSchema = z.object({
   driveId: z.string().min(1),
@@ -14,7 +15,10 @@ export async function GET(request: Request) {
   await getActiveSession();
   const { searchParams } = new URL(request.url);
   const skillsParam = searchParams.get("skills") ?? "";
-  const minCgpa = Number(searchParams.get("minCgpa") ?? "0");
+  const rawMinCgpa = Number(searchParams.get("minCgpa") ?? "0");
+  const minCgpa = Number.isFinite(rawMinCgpa)
+    ? Math.max(0, Math.min(10, rawMinCgpa))
+    : 0;
   const requiredSkillIds = skillsParam
     .split(",")
     .map((s) => s.trim())
@@ -46,8 +50,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = TalentActionSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = TalentActionSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid talent status update" }, { status: 400 });
   }

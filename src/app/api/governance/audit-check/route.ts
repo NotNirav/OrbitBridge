@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
 import { verifyAuditChain } from "@/lib/engines/audit-chain";
@@ -67,15 +68,33 @@ export async function GET() {
   });
 }
 
+const AuditCheckSchema = z.object({
+  simulateTamper: z.boolean().optional().default(false),
+});
+
 export async function POST(request: Request) {
   const session = await getActiveSession();
   const store = getStore();
   let simulateTamper = false;
-  try {
-    const body = await request.json();
-    simulateTamper = Boolean(body?.simulateTamper);
-  } catch {
-    simulateTamper = false;
+  const rawText = await request.text();
+  if (rawText.trim().length > 0) {
+    let rawJson: unknown;
+    try {
+      rawJson = JSON.parse(rawText);
+    } catch {
+      return NextResponse.json(
+        { error: "Malformed JSON in request body." },
+        { status: 400 }
+      );
+    }
+    const parsed = AuditCheckSchema.safeParse(rawJson);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid audit-check parameters", details: parsed.error.flatten() },
+        { status: 400 }
+      );
+    }
+    simulateTamper = parsed.data.simulateTamper;
   }
 
   const rlsIsolation = verifyTenantRlsIsolation({

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getActiveSession } from "@/lib/auth/session";
 import { getStore, recordAuditEvent } from "@/lib/data/store";
+import { parseJsonBody } from "@/lib/http/parse-json";
 
 const CreateAppealSchema = z.object({
   driveId: z.string().min(1),
@@ -17,8 +18,9 @@ const ResolveAppealSchema = z.object({
 
 export async function POST(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = CreateAppealSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = CreateAppealSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Provide appeal reason (min 10 chars)" }, { status: 400 });
   }
@@ -59,8 +61,9 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   const session = await getActiveSession();
-  const body = await request.json();
-  const parsed = ResolveAppealSchema.safeParse(body);
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+  const parsed = ResolveAppealSchema.safeParse(body.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid appeal decision" }, { status: 400 });
   }

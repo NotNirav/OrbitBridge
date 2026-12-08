@@ -43,3 +43,6 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 *.pem
+
+# Demo Video pipeline artifacts & isolated dependencies (keep repo < 10 MB)
+/demo-video/
