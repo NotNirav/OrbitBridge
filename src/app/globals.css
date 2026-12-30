@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "@xyflow/react/dist/style.css";
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-subtle: var(--bg-subtle);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-verified: var(--status-verified);
+  --color-observed: var(--status-observed);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border-subtle);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zentra-inspired diagonal striped data fills */
+.stripe-blue {
+  background-color: #2563eb;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.24) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+.stripe-green {
+  background-color: #16a34a;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.24) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+.stripe-pink {
+  background-color: #ec4899;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.26),
+    rgba(255, 255, 255, 0.26) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+.stripe-amber {
+  background-color: #f59e0b;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.26),
+    rgba(255, 255, 255, 0.26) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+/* Zentra-inspired atmospheric gradient card */
+.bento-insight-gradient {
+  background: radial-gradient(120% 100% at 88% 12%, #f4a482 0%, rgba(244, 164, 130, 0.25) 42%, transparent 72%),
+    radial-gradient(100% 100% at 15% 88%, #2563eb 0%, #3b82f6 38%, #6d8fd8 72%, #c9b8b3 100%);
+}
+
+/* Smooth continuous ticker marquee for ecosystem integrations */
+@keyframes orbit-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.orbit-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: orbit-marquee 38s linear infinite;
+}
+
+.orbit-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .orbit-marquee-track {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle architectural scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Print stylesheet for Dynamic Resume & NAAC Governance Report */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
