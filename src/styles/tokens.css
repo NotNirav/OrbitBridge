@@ -1,0 +1,75 @@
+:root {
+  /* Zentra-Inspired Gallery Surfaces */
+  --bg-canvas: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #eff1f5;
+  --bg-muted: #e5e8ef;
+
+  /* High-Contrast Active Pill & Dark Surface */
+  --bg-sidebar: #16171c;
+  --bg-sidebar-hover: #22242c;
+  --bg-sidebar-active: #2c2f3a;
+
+  /* Hairline Borders */
+  --border-subtle: #e7e9ef;
+  --border-strong: #d3d7e0;
+  --border-sidebar: rgba(255, 255, 255, 0.08);
+
+  /* Crisp Graphite Ink (WCAG AA+ >= 6.1:1 on canvas & surface) */
+  --ink-primary: #14151a;
+  --ink-secondary: #3f434e;
+  --ink-muted: #565b68;
+  --ink-inverse: #fafafa;
+  --ink-sidebar: #d4d7e0;
+  --ink-sidebar-muted: #8e94a4;
+
+  /* Brand & Deliberate Chromatic Accents */
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-soft: #eef4ff;
+  --accent-secondary: #0f766e;
+  --accent-secondary-soft: #ecfdf5;
+  --accent-indigo: #4f46e5;
+  --accent-indigo-soft: #eef2ff;
+  --accent-ocean: #04374b;
+
+  /* Hero & Bento Data Palette */
+  --deck-pink: #ffa3e0;
+  --deck-yellow: #ffe81a;
+  --deck-blue: #4d8dff;
+  --deck-mint: #79eca8;
+  --chart-blue: #2563eb;
+  --chart-green: #16a34a;
+  --chart-pink: #ec4899;
+  --chart-amber: #f59e0b;
+
+  /* Semantic Status */
+  --status-verified: #047857;
+  --status-verified-bg: #ecfdf5;
+  --status-verified-border: #a7f3d0;
+
+  --status-observed: #0369a1;
+  --status-observed-bg: #f0f9ff;
+  --status-observed-border: #bae6fd;
+
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fde68a;
+
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+
+  /* Typography & Radii */
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --shadow-xs: 0 1px 2px rgba(20, 21, 26, 0.03);
+  --shadow-sm: 0 6px 20px -6px rgba(20, 21, 26, 0.06), 0 1px 3px rgba(20, 21, 26, 0.03);
+  --shadow-md: 0 18px 40px -14px rgba(20, 21, 26, 0.12), 0 4px 12px -4px rgba(20, 21, 26, 0.04);
+}

@@ -1,0 +1,4 @@
+# OrbitBridge robots.txt
+# Allow crawlers to index public pages and Verified Skill Passports.
+User-agent: *
+Allow: /
